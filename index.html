@@ -2,99 +2,135 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf8f2">
 <title>the archive</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf7fb;--card:#fff;--ink:#3d3550;--soft:#766d8a;--line:#ece4f0;--accent:#6f5a9e;
---anime:#e4dbfa;--drama:#fbdbe6;--book:#d6f0e2;--manga:#fdeec4;--note:#dcecfb}
+:root{--accent:#6d4a7c;--on-accent:#fff;--bg:#fbf8f2;--card:#fffdfa;--ink:#32243b;--soft:#75687d;--line:#ebe3ea;
+--anime:#e6defa;--drama:#f9dde6;--book:#dcefe2;--manga:#fbeccb;--note:#e2edf9;--bad:#fadce0;
+--serif:Fraunces,Georgia,serif;--shadow:0 1px 2px #32243b0d,0 10px 28px -14px #32243b33;color-scheme:light}
+:root[data-mode=dark]{--bg:#17121c;--card:#221b29;--ink:#f2ebf4;--soft:#b3a6bb;--line:#372d40;
+--anime:#3b3158;--drama:#4e2c3b;--book:#26443a;--manga:#4a3d22;--note:#283a52;--bad:#55282f;--shadow:0 12px 30px -14px #000a;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Nunito,system-ui,sans-serif}
-.wrap{max-width:1040px;margin:auto;padding:16px}
-h1{font:italic 500 34px Fraunces,Georgia,serif;margin:8px 0 2px}
-h2{font:500 22px Fraunces,Georgia,serif;margin:0 0 8px}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:400 15px/1.55 "DM Sans",system-ui,sans-serif;min-height:100vh;
+background:radial-gradient(900px 500px at 100% -10%,color-mix(in srgb,var(--accent) 17%,transparent),transparent),radial-gradient(700px 500px at -10% 30%,color-mix(in srgb,var(--drama) 55%,transparent),transparent),var(--bg);background-attachment:fixed}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(30px,7vw,48px)}h2{font-size:22px}h3{font-size:18px}
+a{color:color-mix(in srgb,var(--accent) 65%,var(--ink))}
 .muted{color:var(--soft);font-size:13px}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
-button{border:0;border-radius:999px;padding:9px 16px;background:var(--anime);font-weight:800;cursor:pointer}
-button.ghost{background:transparent;border:1.5px solid var(--line)}
-button.on{background:var(--accent);color:#fff}
-button.danger{background:var(--drama)}
+input,select,textarea{width:100%;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--card);font-size:16px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);vertical-align:-3px}
+button,.btn{border:1px solid transparent;border-radius:999px;padding:10px 18px;background:color-mix(in srgb,var(--accent) 14%,var(--card));font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .15s,background .2s;color:var(--ink)}
+button:active,.btn:active{transform:scale(.96)}
+.primary{background:var(--accent);color:var(--on-accent)}
+.ghost{background:transparent;border-color:var(--line)}
+.danger{background:var(--bad)}
+.small{padding:5px 12px;font-size:13px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:auto;padding:14px 16px 110px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 16px}
+.brand{font:italic 400 25px var(--serif);text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+nav{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;padding:6px;border-radius:24px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--shadow)}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--soft);font-size:11px;font-weight:700;padding:5px 2px;border-radius:18px;transition:.2s}
+nav a i{display:block;font-style:normal;font-size:19px;line-height:1.3}
+nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
+@media(min-width:800px){nav{position:static;box-shadow:none;border-radius:999px}nav a{flex:0 0 auto;padding:8px 15px;font-size:13px}nav a i{display:none}.wrap{padding-bottom:40px}}
+.view{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.block{margin-top:34px}
+.bar{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row.nowrap{flex-wrap:nowrap}.row.nowrap button{white-space:nowrap}
-nav{margin:14px 0}
-.chips{margin:10px 0}
-.notice{background:var(--note);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px}
-.notice.bad{background:var(--drama)}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:12px}
-.item{background:var(--card);border-radius:18px;padding:8px;box-shadow:0 2px 10px #6f5a9e14;text-align:left;border:0;font-weight:400}
-.cover{aspect-ratio:2/3;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;font:italic 500 15px Fraunces,serif}
-.cover img{width:100%;height:100%;object-fit:cover}
-.item b{display:block;margin:8px 2px 0;line-height:1.3;font-size:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.hero{border-radius:28px;padding:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--card)),var(--drama) 60%,var(--manga));box-shadow:var(--shadow)}
+.hero p{margin:8px 0 16px;max-width:52ch}
+.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(118px,32vw,160px);gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity}
+.shelf>*{scroll-snap-align:start}
+.grid{display:grid;gap:18px 14px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.book-card{text-decoration:none;color:var(--ink);display:block;animation:rise .4s ease both;min-width:0}
+.cover{position:relative;aspect-ratio:2/3;border-radius:6px 14px 14px 6px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;font:italic 400 15px var(--serif);box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s;overflow-wrap:anywhere}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(hover:hover){.book-card:hover .cover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 20px 30px -14px #32243b66}}
+.heart{position:absolute;top:6px;right:8px;z-index:1;color:#fff;text-shadow:0 1px 5px #000b;font:normal 18px sans-serif}
+.book-card b{display:block;margin-top:9px;line-height:1.3;font-size:14px;overflow-wrap:anywhere}
 .anime{background:var(--anime)}.drama{background:var(--drama)}.book{background:var(--book)}.manga{background:var(--manga)}
-.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;margin:4px 4px 0 0;background:var(--line)}
-dialog{border:0;border-radius:22px;padding:0;width:min(680px,94vw);max-height:92vh;color:inherit;background:var(--card)}
-dialog::backdrop{background:#3d355066}
-.pad{padding:18px}
-.head{display:grid;grid-template-columns:120px 1fr;gap:14px}
-.head .cover{align-self:start}
-label{display:block;font-weight:800;font-size:13px;margin-top:12px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.syn{white-space:pre-line;font-size:14px}
-a{color:var(--accent)}
-footer{margin:36px 0 10px;border-top:1px solid var(--line);padding-top:12px}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--ink) 8%,transparent);border:0;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+button.tag{cursor:pointer}
+.meter{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.now{display:grid;grid-template-columns:68px 1fr;gap:14px;align-items:center;padding:12px}
+.notice{background:var(--note);border-radius:14px;padding:11px 14px;margin:12px 0;font-size:14px}
+.notice.bad{background:var(--bad)}
+.empty{text-align:center;padding:34px 18px;border:1.5px dashed var(--line);border-radius:22px;color:var(--soft)}
+.result{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:12px}
+.result .cover{align-self:start}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;margin:6px 0 10px}
+.skel{height:170px;border-radius:22px;background:linear-gradient(100deg,var(--line) 30%,var(--card) 50%,var(--line) 70%) 0 0/300% 100%;animation:shine 1.2s linear infinite}
+@keyframes shine{to{background-position:-150% 0}}
+.titlehero{position:relative;overflow:hidden;border-radius:28px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.backdrop{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px);opacity:.3}
+.titleinner{position:relative;display:grid;gap:20px;padding:22px;justify-items:center;text-align:center}
+.titleinner .cover{width:min(200px,55vw)}
+.titleinner .row{justify-content:center}
+@media(min-width:700px){.titleinner{grid-template-columns:220px 1fr;text-align:left;justify-items:start;align-items:end}.titleinner .cover{width:220px}.titleinner .row{justify-content:flex-start}}
+.cols{display:grid;gap:18px;margin-top:18px}
+@media(min-width:850px){.cols{grid-template-columns:1fr 1fr;align-items:start}}
+.syn{white-space:pre-line;overflow-wrap:anywhere}
+label{display:block;font-weight:700;font-size:13px;margin-top:14px}
+label input,label select,label textarea{margin-top:5px}
+label.check{font-weight:500;font-size:15px;margin:8px 0 0}
+label.check input{margin:0 6px 0 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.savebar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));margin-top:18px;z-index:2;padding:10px;display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:800px){.savebar{bottom:12px}}
+.entry{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:700}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.stats strong{display:block;font:600 34px var(--serif)}
+.chart{display:grid;grid-template-columns:minmax(70px,max-content) 1fr 28px;gap:8px 10px;align-items:center;font-size:13px}
+.chart .meter{margin:0}
+.swatch{width:42px;height:42px;padding:0;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+input[type=color]{width:52px;height:42px;padding:4px}
+#toast{position:fixed;z-index:9;left:50%;top:calc(12px + env(safe-area-inset-top));width:max-content;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:.25s}
+#toast.on{opacity:1}
+footer{margin:44px 0 0;border-top:1px solid var(--line);padding-top:12px}
+html.still *,html.still *:before{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>the archive</h1>
-  <div class="muted">everything you've watched and read, in one soft little place</div>
-  <nav class="row">
-    <button id="tabLib" class="on">My library</button>
-    <button id="tabAdd" class="ghost">Add a title</button>
-    <button id="tabSet" class="ghost">Settings</button>
-  </nav>
+  <header>
+    <a class="brand" id="brand" href="#/home">the archive</a>
+    <nav aria-label="Main">
+      <a href="#/home" data-nav="home"><i aria-hidden="true">⌂</i>Home</a>
+      <a href="#/library" data-nav="library"><i aria-hidden="true">▤</i>Library</a>
+      <a href="#/search" data-nav="search"><i aria-hidden="true">＋</i>Add</a>
+      <a href="#/collections" data-nav="collections"><i aria-hidden="true">❖</i>Collections</a>
+      <a href="#/stats" data-nav="stats"><i aria-hidden="true">◔</i>Stats</a>
+      <a href="#/settings" data-nav="settings"><i aria-hidden="true">⚙</i>Settings</a>
+    </nav>
+  </header>
   <div id="warn"></div>
+  <main id="page" class="view"></main>
 
-  <section id="lib">
-    <div class="row chips" id="libCats"></div>
-    <div class="two">
-      <input id="libQ" type="search" placeholder="Search title, note, character…" aria-label="Search library">
-      <select id="libStatus" aria-label="Filter by status"></select>
-    </div>
-    <select id="libSort" aria-label="Sort" style="margin-top:8px">
-      <option value="updated">Recently updated</option><option value="rating">Highest rating</option><option value="title">Title A–Z</option>
-    </select>
-    <div id="libGrid" class="grid"></div>
-  </section>
-
-  <section id="add" hidden>
-    <div class="row chips" id="addCats"></div>
-    <form id="searchForm" class="row nowrap">
+  <section id="search" hidden>
+    <h1>Add something new</h1>
+    <p class="muted">Search real catalogues and put it on your shelves.</p>
+    <div class="row" id="addCats"></div>
+    <form id="searchForm" class="row nowrap" style="margin-top:12px">
       <input id="q" type="search" placeholder="Type a title…" aria-label="Title to search" required minlength="2">
-      <button>Search</button>
+      <button class="primary">Search</button>
     </form>
-    <label id="asianBox" style="font-weight:400" hidden><input type="checkbox" id="asian" checked style="width:auto"> Asian dramas only</label>
+    <label class="check" id="asianBox" hidden><input type="checkbox" id="asian" checked>Asian dramas only</label>
     <div id="status" role="status" aria-live="polite"></div>
-    <div id="results" class="grid"></div>
+    <div id="results" class="cards" style="margin-top:14px"></div>
     <p><button id="manual" class="ghost">Can't find it? Add it by hand</button></p>
-  </section>
-
-  <section id="set" hidden>
-    <h2>Connection test</h2>
-    <p class="muted">Sends one real request to each source and shows what came back.</p>
-    <button id="test">Test connections</button>
-    <div id="testOut"></div>
-    <h2 style="margin-top:24px">Backup</h2>
-    <p class="muted">Your library lives only in this browser. Clearing site data deletes it, so export now and then.</p>
-    <div class="row">
-      <button id="export">Export backup</button>
-      <label class="muted" style="margin:0">Import: <input type="file" id="import" accept=".json,application/json"></label>
-    </div>
-    <h2 style="margin-top:24px">Google Books key (optional)</h2>
-    <p class="muted">Books use Open Library. A free Google Books API key adds a backup source. It is stored only in this browser. In Google Cloud, restrict it to the Books API and your site's address.</p>
-    <div class="row nowrap"><input id="gkey" type="password" autocomplete="off" aria-label="Google Books API key"><button id="saveKey">Save</button></div>
   </section>
 
   <footer class="muted">
@@ -102,14 +138,14 @@ footer{margin:36px 0 10px;border-top:1px solid var(--line);padding-top:12px}
     <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA), <a href="https://openlibrary.org">Open Library</a>, Google Books.
   </footer>
 </div>
-<dialog id="dlg"></dialog>
-
+<div id="toast" role="status"></div>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
 const CATS = {anime:"Anime", drama:"Dramas", book:"Books", manga:"Manga & manhwa"};
 const STATUS = {planned:"Planned", current:"In progress", done:"Completed", paused:"Paused", dropped:"Dropped"};
-const statusLabel = (s, c) => s === "current" ? (c === "anime" || c === "drama" ? "Watching" : "Reading") : STATUS[s];
+const statusLabel = (s, c) => s === "current" ? (c === "anime" || c === "drama" ? "Watching" : "Reading") : STATUS[s] || "Planned";
+const UNIT = {anime:"episode", drama:"episode", book:"page", manga:"chapter"};
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const https = u => typeof u === "string" && /^https?:\/\//i.test(u) ? u.replace(/^http:/i, "https:") : "";
 const plain = h => {
@@ -118,21 +154,50 @@ const plain = h => {
 };
 const uniq = a => [...new Set((a || []).filter(Boolean))];
 const year = d => d ? +String(d).slice(0, 4) || null : null;
+const arr = v => Array.isArray(v) ? v : [];
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
-/* ---------- storage ---------- */
+/* ---------- storage ----------
+   thearchive.v1             your titles (same key and format as before)
+   thearchive.v1.meta        collections and appearance (new)
+   thearchive.v1.preupgrade  untouched copy of the titles, made before the first change */
 const KEY = "thearchive.v1";
-let library = [], storageBroken = false;
-try { library = JSON.parse(localStorage.getItem(KEY)) || []; }
-catch (e) { storageBroken = true; }
-function persist() {
+const DEFAULTS = {name:"", siteName:"the archive", tagline:"Every story you've loved, kept in one soft little world.",
+  mode:"auto", accent:"#6d4a7c", motion:true, continuing:true, favourites:true, recent:true, shelves:true, collections:true};
+let library = [], meta = {collections:[], settings:{...DEFAULTS}}, storageBroken = false;
+function load() {
   try {
-    if (storageBroken) throw new Error("unreadable");
-    localStorage.setItem(KEY, JSON.stringify(library));
+    const l = JSON.parse(localStorage.getItem(KEY) || "[]");
+    const m = JSON.parse(localStorage.getItem(KEY + ".meta") || "{}");
+    if (!Array.isArray(l) || !l.every(x => x && typeof x === "object")) throw new Error("bad data");
+    library = l;
+    meta = {...m, collections: arr(m.collections), settings: {...DEFAULTS, ...m.settings}};
+    storageBroken = false;
+  } catch (e) { storageBroken = true; }
+}
+function commit(nextLibrary = library, nextMeta = meta) {
+  try {
+    if (storageBroken) throw new Error("existing data could not be read, so it is being left alone");
+    if (nextLibrary !== library) {
+      const old = localStorage.getItem(KEY);
+      if (old && !localStorage.getItem(KEY + ".preupgrade")) {
+        try { localStorage.setItem(KEY + ".preupgrade", old); } catch (e) {}
+      }
+      localStorage.setItem(KEY, JSON.stringify(nextLibrary));
+    }
+    if (nextMeta !== meta) localStorage.setItem(KEY + ".meta", JSON.stringify(nextMeta));
+    library = nextLibrary; meta = nextMeta;
     return true;
   } catch (e) {
-    alert("Could not save in this browser. Nothing was stored. (" + e.message + ")");
+    alert("Could not save in this browser. Nothing was changed. (" + e.message + ")");
     return false;
   }
+}
+let toastTimer;
+function toast(m) {
+  const t = $("#toast"); t.textContent = m; t.className = "on";
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = "", 2400);
 }
 
 /* ---------- network ---------- */
@@ -252,67 +317,333 @@ const sourcesFor = cat => cat === "drama" ? [["TVmaze", tvmaze]]
   : cat === "book" ? [["Open Library", openLibrary], ...(getKey() ? [["Google Books", googleBooks]] : [])]
   : [["AniList", anilist], ["Kitsu", kitsu]];
 
-/* ---------- views ---------- */
-let addCat = "anime", libCat = "all", results = [], searchRun = 0;
-const coverHTML = r => `<div class="cover ${esc(r.category)}">${https(r.cover)
-  ? `<img src="${esc(https(r.cover))}" alt="Cover of ${esc(r.title)}" loading="lazy" data-title="${esc(r.title)}">` : esc(r.title)}</div>`;
-document.addEventListener("error", e => {
-  if (e.target.tagName === "IMG") e.target.replaceWith(document.createTextNode(e.target.dataset.title || "No cover"));
-}, true);
+/* ---------- appearance ---------- */
+const PRESETS = {Plum:"#6d4a7c", Lavender:"#8b72c9", Rose:"#b4536f", Sage:"#4f7a62", Ocean:"#46709c", Apricot:"#b5653a"};
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const s = meta.settings, root = document.documentElement;
+  const dark = s.mode === "dark" || (s.mode === "auto" && darkQuery.matches);
+  const hex = /^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : DEFAULTS.accent;
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  const lum = .2126 * r + .7152 * g + .0722 * b;
+  root.dataset.mode = dark ? "dark" : "light";
+  root.classList.toggle("still", !s.motion);
+  root.style.setProperty("--accent", hex);
+  root.style.setProperty("--on-accent", lum > .19 ? "#17121c" : "#fff");
+  $('meta[name="theme-color"]').content = dark ? "#17121c" : "#fbf8f2";
+  $("#brand").textContent = s.siteName || DEFAULTS.siteName;
+  document.title = s.siteName || DEFAULTS.siteName;
+}
+darkQuery.addEventListener("change", applyTheme);
 
-function show(tab) {
-  for (const [id, btn] of [["lib","#tabLib"], ["add","#tabAdd"], ["set","#tabSet"]]) {
-    $("#" + id).hidden = id !== tab;
-    $(btn).className = id === tab ? "on" : "ghost";
+/* ---------- shared pieces ---------- */
+const coverHTML = r => `<div class="cover ${esc(r.category)}"><span>${esc(r.title)}</span>${https(r.cover)
+  ? `<img src="${esc(https(r.cover))}" alt="Cover of ${esc(r.title)}" loading="lazy">` : ""}${r.favourite ? '<i class="heart" aria-label="Favourite">♥</i>' : ""}</div>`;
+document.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.remove(); }, true);
+const titleURL = id => "#/title/" + encodeURIComponent(id);
+const card = e => `<a class="book-card" href="${esc(titleURL(e.id))}">${coverHTML(e)}<b>${esc(e.title)}</b>
+  <span class="muted">${esc(statusLabel(e.status, e.category))}${e.rating != null ? ` · ★ ${esc(e.rating)}` : ""}</span></a>`;
+const shelf = (title, list, link = "") => list.length ? `<div class="block"><div class="bar"><h2>${esc(title)}</h2>${link}</div>
+  <div class="shelf">${list.map(card).join("")}</div></div>` : "";
+const empty = (m, link = "") => `<div class="empty">${esc(m)}${link ? `<br><br>${link}` : ""}</div>`;
+const addedAt = e => e.added || e.updated || 0;
+const byNewest = f => [...library].sort((a, b) => f(b) - f(a));
+const totalOf = e => +(String(arr(e.extra).find(x => new RegExp(`^\\d+ ${UNIT[e.category]}s$`).test(x)) || "").split(" ")[0]) || 0;
+
+/* ---------- home ---------- */
+function home() {
+  const s = meta.settings, hour = new Date().getHours();
+  const hello = (hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening") + (s.name ? ", " + s.name : "");
+  const current = byNewest(e => e.updated || 0).filter(e => e.status === "current");
+  const favs = byNewest(e => e.rating || 0).filter(e => e.favourite);
+  const featured = favs.length ? favs : byNewest(e => e.rating || 0).filter(e => e.rating >= 8);
+  let html = `<div class="hero"><h1>${esc(hello)}</h1><p>${esc(s.tagline)}</p>
+    <div class="row"><a class="btn primary" href="#/search">Add a title</a>
+    <span class="muted">${library.length} kept · ${library.filter(e => e.status === "done").length} completed</span></div></div>`;
+  if (!library.length) return html + `<div class="block">${empty("Your shelves are waiting for their first story.")}</div>`;
+  if (s.continuing) html += `<div class="block"><div class="bar"><h2>Watching & reading</h2></div>${current.length ? `<div class="cards">${current.map(e => {
+    const total = totalOf(e), p = e.progress || 0;
+    return `<div class="panel now"><a href="${esc(titleURL(e.id))}" aria-label="${esc(e.title)}">${coverHTML(e)}</a><div><h3>${esc(e.title)}</h3>
+      <div class="muted">${p ? `${esc(UNIT[e.category])} ${esc(p)}${total ? " of " + total : ""}` : esc(CATS[e.category])}</div>
+      ${total ? `<div class="meter"><i style="width:${Math.min(100, p / total * 100)}%"></i></div>` : ""}
+      <button class="small" style="margin-top:8px" data-plus="${esc(e.id)}">+1 ${esc(UNIT[e.category])}</button></div></div>`;
+  }).join("")}</div>` : empty("Nothing in progress. Set a title to Watching or Reading and it appears here.")}</div>`;
+  if (s.favourites) html += featured.length ? shelf(favs.length ? "Featured favourites" : "Your highest rated", featured.slice(0, 12))
+    : `<div class="block">${empty("Tick “Favourite” on a title page to feature it here.")}</div>`;
+  if (s.recent) html += shelf("Recently added", byNewest(addedAt).slice(0, 12));
+  if (s.shelves) html += Object.entries(CATS).map(([k, v]) => shelf(v, byNewest(addedAt).filter(e => e.category === k),
+    `<a href="#/library/${k}">See all</a>`)).join("");
+  if (s.collections) html += meta.collections.map(c => shelf(c.name, library.filter(e => arr(e.collections).includes(c.id)),
+    `<a href="#/collection/${encodeURIComponent(c.id)}">Open</a>`)).join("");
+  return html;
+}
+
+/* ---------- library ---------- */
+const filters = {cat:"all", q:"", status:"", sort:"updated", view:"grid", fav:false};
+function libraryList() {
+  const q = filters.q.trim().toLowerCase();
+  return library.filter(e => (filters.cat === "all" || e.category === filters.cat) && (!filters.status || e.status === filters.status) &&
+    (!filters.fav || e.favourite) && (!q || (q[0] === "#" ? arr(e.tags).some(t => t.toLowerCase() === q.slice(1))
+    : [e.title, ...arr(e.alt), ...arr(e.creators), ...arr(e.genres), ...arr(e.tags), ...arr(e.journal).map(j => j.text), e.favourites, e.notes]
+      .join(" ").toLowerCase().includes(q))))
+    .sort((a, b) => filters.sort === "title" ? String(a.title).localeCompare(String(b.title)) : filters.sort === "rating" ? (b.rating ?? -1) - (a.rating ?? -1)
+      : filters.sort === "added" ? addedAt(b) - addedAt(a) : (b.updated || 0) - (a.updated || 0));
+}
+function libraryBody() {
+  const list = libraryList();
+  if (!list.length) return empty(library.length ? "Nothing matches these filters." : "Your shelves are empty.", library.length ? "" : '<a class="btn primary" href="#/search">Add a title</a>');
+  if (filters.view === "shelves") return Object.entries(CATS).map(([k, v]) => shelf(v, list.filter(e => e.category === k))).join("");
+  return `<div class="grid">${list.map(card).join("")}</div>`;
+}
+const options = (obj, cur) => Object.entries(obj).map(([k, v]) => `<option value="${esc(k)}" ${k === cur ? "selected" : ""}>${esc(v)}</option>`).join("");
+function libraryPage() {
+  const n = k => library.filter(e => k === "all" || e.category === k).length;
+  return `<h1>Your library</h1><div class="row" style="margin:14px 0">${Object.entries({all:"All", ...CATS}).map(([k, v]) =>
+      `<a class="btn small ${filters.cat === k ? "primary" : "ghost"}" href="#/library/${k}">${esc(v)} ${n(k)}</a>`).join("")}</div>
+    <input type="search" data-filter="q" value="${esc(filters.q)}" placeholder="Search title, note, character, #tag…" aria-label="Search library">
+    <div class="two" style="margin-top:8px;gap:8px">
+      <select data-filter="status" aria-label="Status"><option value="">Any status</option>${options({...STATUS, current:"Watching / reading"}, filters.status)}</select>
+      <select data-filter="sort" aria-label="Sort">${options({updated:"Recently updated", added:"Recently added", rating:"Highest rating", title:"Title A–Z"}, filters.sort)}</select>
+    </div>
+    <div class="row" style="margin:10px 0 18px"><select data-filter="view" aria-label="Layout" style="width:auto">${options({grid:"Cover grid", shelves:"Shelves"}, filters.view)}</select>
+      <label class="check" style="margin:0"><input type="checkbox" data-filter="fav" ${filters.fav ? "checked" : ""}>Favourites only</label></div>
+    <div id="libBody">${libraryBody()}</div>`;
+}
+
+/* ---------- collections ---------- */
+const collectionForm = c => `<form class="panel" data-form="collection" data-id="${esc(c?.id || "")}">
+  <label style="margin:0">Name<input name="name" required maxlength="60" value="${esc(c?.name || "")}" placeholder="Comfort rewatches"></label>
+  <label>Description<input name="description" maxlength="200" value="${esc(c?.description || "")}"></label>
+  <div class="row" style="margin-top:12px"><button class="primary">${c ? "Save" : "Create collection"}</button>
+  ${c ? '<button type="button" class="danger" data-act="delcol">Delete collection</button>' : ""}</div></form>`;
+function collectionsPage() {
+  return `<h1>Collections</h1><p class="muted">Your own shelves, grouped however you like.</p><div class="cards">${meta.collections.map(c => {
+    const items = library.filter(e => arr(e.collections).includes(c.id));
+    return `<a class="panel" style="text-decoration:none;color:inherit" href="#/collection/${encodeURIComponent(c.id)}">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;min-height:40px">${items.slice(0, 4).map(coverHTML).join("")}</div>
+      <h3 style="margin-top:12px">${esc(c.name)}</h3><div class="muted">${items.length} title(s)${c.description ? " · " + esc(c.description) : ""}</div></a>`;
+  }).join("")}</div><div class="block">${collectionForm()}</div>`;
+}
+function collectionPage(id) {
+  const c = meta.collections.find(x => x.id === id);
+  if (!c) return empty("That collection no longer exists.", '<a class="btn" href="#/collections">All collections</a>');
+  const items = library.filter(e => arr(e.collections).includes(id));
+  return `<h1>${esc(c.name)}</h1><p class="muted">${esc(c.description)}</p>
+    ${items.length ? `<div class="grid">${items.map(card).join("")}</div>` : empty("Open any title and tick this collection to add it.")}
+    <div class="block"><details><summary>Edit this collection</summary><div style="margin-top:12px">${collectionForm(c)}</div></details></div>`;
+}
+
+/* ---------- statistics ---------- */
+function chart(rows) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return `<div class="chart">${rows.map(([k, v]) => `<span>${esc(k)}</span><div class="meter"><i style="width:${v / max * 100}%"></i></div><b>${v}</b>`).join("")}</div>`;
+}
+const tally = values => [...values.reduce((o, v) => o.set(v, (o.get(v) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).slice(0, 8);
+function statsPage() {
+  if (!library.length) return `<h1>Statistics</h1>${empty("Add a few titles and your numbers will appear here.")}`;
+  const rated = library.filter(e => typeof e.rating === "number"), done = library.filter(e => e.status === "done");
+  const y = today().slice(0, 4), now = new Date();
+  const months = Array.from({length:12}, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    return [d.toLocaleDateString(undefined, {month:"short", year:"2-digit"}), done.filter(e => String(e.finish || "").startsWith(key)).length];
+  });
+  const panel = (t, body) => `<div class="panel"><h3 style="margin-bottom:12px">${t}</h3>${body}</div>`;
+  const events = library.flatMap(e => [e.start && [e.start, "Started", e], e.finish && [e.finish, "Finished", e],
+    ...arr(e.journal).map(j => [j.date, "Wrote about", e])].filter(Boolean)).sort((a, b) => String(b[0]).localeCompare(String(a[0]))).slice(0, 10);
+  return `<h1>Statistics</h1><div class="stats" style="margin-top:14px">${[["Titles", library.length], ["Completed", done.length],
+      ["Finished in " + y, done.filter(e => String(e.finish || "").startsWith(y)).length],
+      ["Average rating", rated.length ? (rated.reduce((a, e) => a + e.rating, 0) / rated.length).toFixed(1) : "–"]]
+      .map(([k, v]) => `<div class="panel"><strong>${v}</strong><span class="muted">${k}</span></div>`).join("")}</div>
+    <div class="cols">${panel("By category", chart(Object.entries(CATS).map(([k, v]) => [v, library.filter(e => e.category === k).length])))}
+    ${panel("By status", chart(Object.entries(STATUS).map(([k, v]) => [v, library.filter(e => e.status === k).length])))}
+    ${panel("Completed by finish date", chart(months))}
+    ${panel("Ratings", rated.length ? chart([["9–10", 9, 11], ["7–8.9", 7, 9], ["5–6.9", 5, 7], ["Under 5", 0, 5]].map(([k, a, b]) => [k, rated.filter(e => e.rating >= a && e.rating < b).length])) : '<span class="muted">No ratings yet.</span>')}
+    ${panel("Top genres", chart(tally(library.flatMap(e => arr(e.genres)))) )}
+    ${panel("Your tags", chart(tally(library.flatMap(e => arr(e.tags)))))}
+    ${panel("Recent activity", events.length ? events.map(([d, what, e]) => `<div><span class="muted">${esc(d)}</span> ${what} <a href="${esc(titleURL(e.id))}">${esc(e.title)}</a></div>`).join("") : '<span class="muted">Add start or finish dates to build a timeline.</span>')}</div>`;
+}
+
+/* ---------- title page ---------- */
+const previews = new Map();
+let dirty = false;
+function titlePage(id) {
+  const saved = library.find(x => x.id === id), r = saved || previews.get(id);
+  if (!r) return empty("This title is not in your library.", '<a class="btn" href="#/search">Search for it</a>');
+  const e = saved || {status:"planned"}, manual = r.source === "Added by you", chars = arr(r.characters), unit = UNIT[r.category] || "part";
+  return `<div class="titlehero">${https(r.cover) ? `<div class="backdrop" style="background-image:url(&quot;${esc(https(r.cover).replace(/["\\\s]/g, encodeURIComponent))}&quot;)"></div>` : ""}
+    <div class="titleinner">${coverHTML(r)}<div><h1>${esc(r.title)}</h1>
+      <p class="muted">${esc([CATS[r.category], r.year, ...arr(r.extra)].filter(Boolean).join(" · "))}</p>
+      <p>${esc(arr(r.creators).join(", ") || "Creator not provided by source")}</p>
+      <div class="row">${arr(r.genres).map(g => `<span class="tag ${esc(r.category)}">${esc(g)}</span>`).join("")}</div></div></div></div>
+  <form data-form="entry" data-id="${esc(id)}"><div class="cols">
+    <div class="panel"><h2>About</h2><p class="syn">${esc(r.synopsis || "No synopsis provided by the source.")}</p>
+      ${arr(r.alt).length ? `<p class="muted"><b>Also known as:</b> ${esc(r.alt.slice(0, 12).join(" · "))}</p>` : ""}
+      <p class="muted">Source: ${https(r.url) ? `<a href="${esc(https(r.url))}" target="_blank" rel="noopener">${esc(r.source)}</a>` : esc(r.source)}</p>
+      ${manual ? `<label>Title<input name="title" required value="${esc(r.title)}"></label>
+        <label>Cover image link (optional)<input name="cover" type="url" value="${esc(r.cover)}"></label>
+        <label>Author / studio<input name="creator" value="${esc(arr(r.creators).join(", "))}"></label>
+        <label>Your synopsis<textarea name="synopsis" rows="3">${esc(r.synopsis)}</textarea></label>` : ""}</div>
+    <div class="panel"><h2>Your story with it</h2>
+      <label class="check"><input type="checkbox" name="favourite" ${e.favourite ? "checked" : ""}>♥ Favourite</label>
+      <div class="two">
+        <label>Status<select name="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${k === e.status ? "selected" : ""}>${statusLabel(k, r.category)}</option>`).join("")}</select></label>
+        <label>Rating (0–10)<input name="rating" type="number" min="0" max="10" step="0.1" inputmode="decimal" value="${esc(e.rating ?? "")}"></label>
+        <label>Started<input name="start" type="date" value="${esc(e.start || "")}"></label>
+        <label>Finished<input name="finish" type="date" value="${esc(e.finish || "")}"></label>
+      </div>
+      <label>Progress (${unit})<input name="progress" type="number" min="0" step="1" inputmode="numeric" value="${esc(e.progress || "")}"></label>
+      <label>Favourite characters<input name="favourites" value="${esc(e.favourites || "")}" placeholder="Separate with commas"></label>
+      <div class="row" style="margin-top:6px">${chars.slice(0, 15).map(c => `<button type="button" class="tag" data-char="${esc(c)}">+ ${esc(c)}</button>`).join("")}</div>
+      <label>Tags<input name="tags" value="${esc(arr(e.tags).join(", "))}" placeholder="cosy, made me cry, reread"></label>
+      <div class="row" style="margin-top:6px">${arr(e.tags).map(t => `<button type="button" class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>
+      <label>Notes<textarea name="notes" rows="4">${esc(e.notes || "")}</textarea></label>
+      <label>New journal entry<textarea name="journal" rows="3" placeholder="Thoughts on tonight's episode or chapter…"></textarea></label>
+      <label class="check"><input type="checkbox" name="spoiler">Hide as a spoiler</label>
+      ${[...arr(e.journal)].reverse().map(j => `<div class="entry"><span class="muted">${esc(j.date)}</span>
+        ${j.spoiler ? `<details><summary>Spoiler</summary>${esc(j.text)}</details>` : `<div>${esc(j.text)}</div>`}
+        <label class="check muted"><input type="checkbox" name="drop" value="${esc(j.id)}">Remove when I save</label></div>`).join("")}
+      <h3 style="margin-top:20px">Collections</h3>
+      ${meta.collections.map(c => `<label class="check"><input type="checkbox" name="col" value="${esc(c.id)}" ${arr(e.collections).includes(c.id) ? "checked" : ""}>${esc(c.name)}</label>`).join("")}
+      <label>New collection (optional)<input name="newcol" maxlength="60" placeholder="Name it and save"></label>
+    </div></div>
+    <div class="savebar panel"><button class="primary">${saved ? "Save changes" : "Add to library"}</button>
+      <button type="button" class="ghost" data-act="back">Back</button>
+      ${saved ? '<button type="button" class="danger" data-act="del">Delete</button>' : ""}</div></form>`;
+}
+function saveEntry(form) {
+  const id = form.dataset.id, saved = library.find(x => x.id === id), r = saved || previews.get(id);
+  if (!r) return;
+  const data = new FormData(form), f = Object.fromEntries(data), split = s => uniq(String(s || "").split(",").map(x => x.trim().replace(/^#/, "")));
+  if (f.start && f.finish && f.finish < f.start) return alert("The finish date is before the start date.");
+  let nextMeta = meta;
+  const cols = data.getAll("col"), name = f.newcol.trim();
+  if (name) {
+    let c = meta.collections.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!c) { c = {id:newId(), name, description:"", updated:Date.now()}; nextMeta = {...meta, collections:[...meta.collections, c]}; }
+    cols.push(c.id);
+  }
+  const drop = data.getAll("drop"), journal = arr(saved?.journal).filter(j => !drop.includes(j.id));
+  if (f.journal.trim()) journal.push({id:newId(), date:today(), text:f.journal.trim(), spoiler:!!f.spoiler});
+  const rec = {...r, status:f.status, rating:f.rating === "" ? null : +f.rating, start:f.start, finish:f.finish, favourites:f.favourites,
+    notes:f.notes, tags:split(f.tags), favourite:!!f.favourite, progress:+f.progress || 0, journal, collections:uniq(cols),
+    added:saved ? addedAt(saved) : Date.now(), updated:Date.now()};
+  if (r.source === "Added by you") Object.assign(rec, {title:f.title.trim() || r.title, cover:https(f.cover), synopsis:f.synopsis, creators:f.creator ? [f.creator] : []});
+  if (nextMeta !== meta && !commit(library, nextMeta)) return;
+  if (!commit(saved ? library.map(x => x.id === id ? rec : x) : [...library, rec])) return;
+  dirty = false; render(); renderResults(); toast("Saved");
+}
+
+/* ---------- settings ---------- */
+function settingsPage() {
+  const s = meta.settings, tick = (k, t) => `<label class="check"><input type="checkbox" data-set="${k}" ${s[k] ? "checked" : ""}>${t}</label>`;
+  return `<h1>Make it yours</h1><div class="cols">
+  <div class="panel"><h2>Appearance</h2>
+    <label>Light or dark<select data-set="mode">${options({auto:"Match my phone", light:"Light", dark:"Dark"}, s.mode)}</select></label>
+    <label>Accent colour</label><div class="row">${Object.entries(PRESETS).map(([n, c]) => `<button type="button" class="swatch" style="background:${c}" data-accent="${c}" aria-label="${n}" aria-pressed="${s.accent === c}"></button>`).join("")}
+      <input type="color" data-set="accent" value="${esc(s.accent)}" aria-label="Custom accent colour"></div>
+    ${tick("motion", "Animations")}
+    <label>Name of your archive<input data-set="siteName" maxlength="40" value="${esc(s.siteName)}"></label>
+    <label>Tagline<input data-set="tagline" maxlength="140" value="${esc(s.tagline)}"></label>
+    <label>Your name (for the greeting)<input data-set="name" maxlength="30" value="${esc(s.name)}"></label>
+    <h3 style="margin-top:20px">Show on home</h3>${tick("continuing", "Watching & reading")}${tick("favourites", "Featured favourites")}
+    ${tick("recent", "Recently added")}${tick("shelves", "Category shelves")}${tick("collections", "Collections")}</div>
+  <div>
+  <div class="panel"><h2>Backup</h2><p class="muted">Everything lives only in this browser. Clearing site data deletes it, so export now and then. Your Google key is never included.</p>
+    <button type="button" class="primary" data-act="export">Export backup</button>
+    <label>Import a backup<input type="file" data-act="import" accept=".json,application/json"></label>
+    ${hasPre() ? '<p class="muted">A copy of your titles from before this upgrade is also kept.</p><button type="button" class="ghost small" data-act="exportpre">Download that copy</button>' : ""}</div>
+  <div class="panel block"><h2>Connection test</h2><p class="muted">Sends one real request to each source.</p>
+    <button type="button" data-act="test">Test connections</button><div id="testOut"></div></div>
+  <div class="panel block"><h2>Google Books key (optional)</h2><p class="muted">Books use Open Library. A free key adds a backup source. Restrict it to the Books API and your site's address.</p>
+    <div class="row nowrap"><input id="gkey" type="password" autocomplete="off" aria-label="Google Books API key" value="${esc(getKey())}"><button type="button" data-act="savekey">Save</button></div></div>
+  </div></div>`;
+}
+const hasPre = () => { try { return !!localStorage.getItem(KEY + ".preupgrade"); } catch (e) { return false; } };
+function setSetting(key, value) {
+  if (commit(library, {...meta, settings:{...meta.settings, [key]:value}})) applyTheme();
+}
+async function testConnections() {
+  const tests = [["AniList", () => anilist("Frieren", "anime", 1)], ["Kitsu", () => kitsu("Frieren", "anime")],
+    ["TVmaze", () => tvmaze("Goblin")], ["Open Library", () => openLibrary("Pride and Prejudice")],
+    ...(getKey() ? [["Google Books", () => googleBooks("Pride and Prejudice")]] : [])];
+  const out = $("#testOut"); out.innerHTML = "";
+  for (const [name, fn] of tests) {
+    const div = document.createElement("div");
+    div.className = "notice"; div.textContent = name + ": testing…"; out.append(div);
+    try { const r = await fn(); div.textContent = `✅ ${name}: ${r.length} result(s)${r[0] ? ", first: " + r[0].title : ""}`; }
+    catch (e) { div.className = "notice bad"; div.textContent = `❌ ${name}: ${e.message}`; }
   }
 }
-$("#tabLib").onclick = () => show("lib");
-$("#tabAdd").onclick = () => show("add");
-$("#tabSet").onclick = () => show("set");
-
-function chips(el, entries, current, pick) {
-  el.innerHTML = entries.map(([k, v]) => `<button type="button" data-k="${k}" class="${k === current ? "on" : "ghost"}">${esc(v)}</button>`).join("");
-  el.onclick = e => { const k = e.target.dataset.k; if (k) pick(k); };
+function download(text, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"application/json"}));
+  a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+function exportBackup() {
+  if (storageBroken) return alert("Saved data could not be read, so there is nothing safe to export.");
+  download(JSON.stringify({app:"the-archive", version:2, library, ...meta}, null, 2), `the-archive-backup-${today()}.json`);
+}
+async function importBackup(input) {
+  try {
+    const data = JSON.parse(await input.files[0].text());
+    const items = Array.isArray(data) ? data : data?.app === "the-archive" ? data.library : null;
+    const valid = x => x && typeof x.id === "string" && typeof x.title === "string" && CATS[x.category] && STATUS[x.status]
+      && ["alt", "creators", "genres", "characters", "extra", "tags", "journal", "collections"].every(k => x[k] == null || Array.isArray(x[k]))
+      && (x.rating == null || typeof x.rating === "number");
+    if (!Array.isArray(items) || !items.every(valid)) throw new Error("this is not an archive backup");
+    const merged = new Map(library.map(x => [x.id, x]));
+    let added = 0, updated = 0;
+    for (const x of items) {
+      if (!merged.has(x.id)) added++;
+      else if ((x.updated || 0) > (merged.get(x.id).updated || 0)) updated++;
+      else continue;
+      merged.set(x.id, x);
+    }
+    const cols = new Map(meta.collections.map(c => [c.id, c]));
+    let newCols = 0;
+    for (const c of arr(data.collections)) {
+      if (!c || typeof c.id !== "string" || typeof c.name !== "string") continue;
+      if (!cols.has(c.id)) { cols.set(c.id, c); newCols++; }
+      else if ((c.updated || 0) > (cols.get(c.id).updated || 0)) { cols.set(c.id, c); newCols++; }
+    }
+    if (!confirm(`Import will add ${added} title(s), update ${updated} with newer versions, and add or update ${newCols} collection(s). Nothing is removed. Continue?`)) return;
+    const settings = data.settings && confirm("Also use the appearance settings from this backup?") ? {...meta.settings, ...data.settings} : meta.settings;
+    if (commit([...merged.values()], {...meta, collections:[...cols.values()], settings})) { applyTheme(); render(); toast("Backup imported"); }
+  } catch (err) { alert("Import failed: " + err.message); }
+  finally { input.value = ""; }
+}
+
+/* ---------- search ---------- */
+let addCat = "anime", results = [], searchRun = 0;
 function drawAddCats() {
-  chips($("#addCats"), Object.entries(CATS), addCat, k => {
-    addCat = k; results = []; searchRun++; $("#results").innerHTML = $("#status").innerHTML = ""; drawAddCats();
-  });
+  $("#addCats").innerHTML = Object.entries(CATS).map(([k, v]) => `<button type="button" data-k="${k}" class="small ${k === addCat ? "primary" : "ghost"}">${esc(v)}</button>`).join("");
   $("#asianBox").hidden = addCat !== "drama";
 }
-
-function renderLibrary() {
-  chips($("#libCats"), [["all", `All (${library.length})`], ...Object.entries(CATS).map(([k, v]) =>
-    [k, `${v} (${library.filter(e => e.category === k).length})`])], libCat, k => { libCat = k; renderLibrary(); });
-  const q = $("#libQ").value.trim().toLowerCase(), st = $("#libStatus").value, sort = $("#libSort").value;
-  const list = library.filter(e => (libCat === "all" || e.category === libCat) && (!st || e.status === st) &&
-    (!q || [e.title, ...(e.alt || []), ...(e.creators || []), ...(e.genres || []), e.favourites, e.notes].join(" ").toLowerCase().includes(q)))
-    .sort((a, b) => sort === "title" ? a.title.localeCompare(b.title) : sort === "rating" ? (b.rating || 0) - (a.rating || 0) : b.updated - a.updated);
-  $("#libGrid").innerHTML = list.map(e => `<button class="item" data-id="${esc(e.id)}">${coverHTML(e)}<b>${esc(e.title)}</b>
-    <span class="tag ${esc(e.category)}">${esc(statusLabel(e.status, e.category))}</span>${e.rating ? `<span class="tag">★ ${esc(e.rating)}</span>` : ""}</button>`).join("")
-    || `<p class="muted">${library.length ? "Nothing matches these filters." : "Your shelves are empty. Tap “Add a title” to start."}</p>`;
-}
-$("#libGrid").onclick = e => { const b = e.target.closest("[data-id]"); if (b) openEntry(library.find(x => x.id === b.dataset.id)); };
-$("#libQ").oninput = $("#libStatus").onchange = $("#libSort").onchange = renderLibrary;
-$("#libStatus").innerHTML = `<option value="">Any status</option>` +
-  Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${k === "current" ? "Watching / reading" : v}</option>`).join("");
-
+$("#addCats").onclick = e => {
+  const k = e.target.dataset.k; if (!k) return;
+  addCat = k; results = []; searchRun++; $("#results").innerHTML = $("#status").innerHTML = ""; drawAddCats();
+};
 function renderResults() {
   const onlyAsian = addCat === "drama" && $("#asian").checked;
-  const list = results.filter(r => !onlyAsian || r.asian);
-  const hidden = results.length - list.length;
-  $("#results").innerHTML = list.map(r => `<button class="item" data-id="${esc(r.id)}">${coverHTML(r)}<b>${esc(r.title)}</b>
-    <span class="muted">${esc([r.year, r.creators[0]].filter(Boolean).join(" · "))}</span><br>
-    <span class="tag">${esc(r.source)}</span>${library.some(e => e.id === r.id) ? '<span class="tag book">Saved</span>' : ""}</button>`).join("")
-    + (hidden ? `<p class="muted">${hidden} non-Asian result(s) hidden. Untick the box to see them.</p>` : "");
+  const list = results.filter(r => !onlyAsian || r.asian), hidden = results.length - list.length;
+  $("#results").innerHTML = list.map(r => {
+    const saved = library.some(e => e.id === r.id);
+    return `<article class="panel result book-card" data-id="${esc(r.id)}">${coverHTML(r)}<div><h3>${esc(r.title)}</h3>
+      <div class="muted">${esc([r.year, arr(r.creators)[0], r.source].filter(Boolean).join(" · "))}</div>
+      <div class="clamp">${esc(r.synopsis || arr(r.genres).slice(0, 4).join(", ") || "Open for details.")}</div>
+      <div class="row"><button type="button" class="small" data-do="view">${saved ? "Open" : "Details"}</button>
+      ${saved ? '<span class="tag book">✓ In library</span>' : '<button type="button" class="small primary" data-do="add">+ Add</button>'}</div></div></article>`;
+  }).join("") + (hidden ? `<p class="muted">${hidden} non-Asian result(s) hidden. Untick the box to see them.</p>` : "");
 }
 $("#asian").onchange = renderResults;
-
 $("#searchForm").onsubmit = async e => {
   e.preventDefault();
   const q = $("#q").value.trim(), cat = addCat, run = ++searchRun, failed = [];
   if (q.length < 2) return;
-  results = []; $("#results").innerHTML = "";
+  results = []; $("#results").innerHTML = '<div class="skel"></div>'.repeat(3);
   let answered = "";
   for (const [name, fn] of sourcesFor(cat)) {
     $("#status").innerHTML = `<div class="notice">Searching ${esc(name)}…</div>`;
@@ -332,134 +663,141 @@ $("#searchForm").onsubmit = async e => {
   $("#status").innerHTML = msg.filter(Boolean).length ? `<div class="notice ${results.length ? "" : "bad"}">${msg.filter(Boolean).map(esc).join("<br>")}</div>` : "";
   renderResults();
 };
-
-$("#results").onclick = async e => {
-  const b = e.target.closest("[data-id]"); if (!b) return;
-  const saved = library.find(x => x.id === b.dataset.id);
-  if (saved) return openEntry(saved);
-  let rec = results.find(x => x.id === b.dataset.id), problem = "";
+async function withDetails(rec) {
   const details = rec.source === "TVmaze" ? tvDetails : rec.source === "Open Library" ? olDetails : null;
-  if (details) {
-    b.disabled = true;
-    try { rec = await details(rec); }
-    catch (err) { problem = `Some details could not be loaded: ${err.message}.`; }
-    b.disabled = false;
-  }
-  openEntry(rec, problem);
-};
-
-/* ---------- entry editor ---------- */
-function openEntry(r, problem = "") {
-  const saved = library.find(x => x.id === r.id), e = saved || {status:"planned"};
-  const manual = r.source === "Added by you", d = $("#dlg");
-  d.innerHTML = `<form class="pad" id="entry">
-    <div class="head">${coverHTML(r)}<div>
-      <h2>${esc(r.title)}</h2>
-      <div class="muted">${esc([CATS[r.category], r.year, ...(r.extra || [])].filter(Boolean).join(" · "))}</div>
-      <p class="muted">${esc((r.creators || []).join(", ") || "Creator not provided by source")}</p>
-      ${(r.genres || []).map(g => `<span class="tag ${esc(r.category)}">${esc(g)}</span>`).join("")}
-    </div></div>
-    ${problem ? `<div class="notice bad">${esc(problem)}</div>` : ""}
-    ${r.alt?.length ? `<p class="muted"><b>Also known as:</b> ${esc(r.alt.slice(0, 12).join(" · "))}</p>` : ""}
-    <p class="syn">${esc(r.synopsis || "No synopsis provided by the source.")}</p>
-    <p class="muted">Source: ${https(r.url) ? `<a href="${esc(https(r.url))}" target="_blank" rel="noopener">${esc(r.source)}</a>` : esc(r.source)}</p>
-    ${manual ? `<label>Title<input name="title" required value="${esc(r.title)}"></label>
-      <label>Cover image link (optional)<input name="cover" type="url" value="${esc(r.cover)}"></label>
-      <label>Author / studio<input name="creator" value="${esc((r.creators || []).join(", "))}"></label>
-      <label>Your synopsis<textarea name="synopsis" rows="3">${esc(r.synopsis)}</textarea></label>` : ""}
-    <div class="two">
-      <label>Status<select name="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${k === e.status ? "selected" : ""}>${statusLabel(k, r.category)}</option>`).join("")}</select></label>
-      <label>Rating (0–10)<input name="rating" type="number" min="0" max="10" step="0.1" value="${esc(e.rating ?? "")}"></label>
-      <label>Started<input name="start" type="date" value="${esc(e.start || "")}"></label>
-      <label>Finished<input name="finish" type="date" value="${esc(e.finish || "")}"></label>
-    </div>
-    <label>Favourite characters<input name="favourites" list="chars" value="${esc(e.favourites || "")}" placeholder="Separate with commas">
-      <datalist id="chars">${(r.characters || []).map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
-    ${r.characters?.length ? `<div>${r.characters.slice(0, 15).map(c => `<button type="button" class="ghost tag" data-char="${esc(c)}">+ ${esc(c)}</button>`).join("")}</div>` : ""}
-    <label>Notes<textarea name="notes" rows="4">${esc(e.notes || "")}</textarea></label>
-    <div class="row" style="margin-top:16px">
-      <button class="on">${saved ? "Save changes" : "Add to library"}</button>
-      <button type="button" class="ghost" id="close">Close</button>
-      ${saved ? '<button type="button" class="danger" id="del">Delete</button>' : ""}
-    </div></form>`;
-  const form = d.querySelector("form");
-  form.onclick = ev => {
-    const c = ev.target.dataset.char; if (!c) return;
-    const list = form.favourites.value.split(",").map(s => s.trim()).filter(Boolean);
-    form.favourites.value = uniq([...list, c]).join(", ");
-  };
-  form.onsubmit = ev => {
-    ev.preventDefault();
-    const f = Object.fromEntries(new FormData(form));
-    if (f.start && f.finish && f.finish < f.start) return alert("The finish date is before the start date.");
-    const rec = {...r, status:f.status, rating: f.rating === "" ? null : +f.rating, start:f.start, finish:f.finish,
-      favourites:f.favourites, notes:f.notes, updated:Date.now()};
-    if (manual) Object.assign(rec, {title:f.title.trim() || r.title, cover:https(f.cover), synopsis:f.synopsis, creators:f.creator ? [f.creator] : []});
-    const before = library;
-    library = [...library.filter(x => x.id !== r.id), rec];
-    if (!persist()) { library = before; return; }
-    d.close(); renderLibrary(); renderResults();
-  };
-  d.querySelector("#close").onclick = () => d.close();
-  const del = d.querySelector("#del");
-  if (del) del.onclick = () => {
-    if (!confirm(`Delete “${r.title}” and your notes about it?`)) return;
-    const before = library;
-    library = library.filter(x => x.id !== r.id);
-    if (!persist()) { library = before; return; }
-    d.close(); renderLibrary(); renderResults();
-  };
-  d.showModal(); d.scrollTop = 0;
+  if (!details) return {rec, problem:""};
+  try { return {rec:await details(rec), problem:""}; }
+  catch (err) { return {rec, problem:`Some details could not be loaded: ${err.message}.`}; }
 }
-$("#manual").onclick = () => openEntry({id:"manual:" + Date.now(), category:addCat, source:"Added by you",
-  title:$("#q").value.trim() || "Untitled", alt:[], synopsis:"", cover:"", creators:[], genres:[], characters:[], extra:[]});
+$("#results").onclick = async e => {
+  const item = e.target.closest("[data-id]"), button = e.target.closest("[data-do]");
+  if (!item) return;
+  const id = item.dataset.id, action = button?.dataset.do || "view";
+  if (library.some(x => x.id === id)) return void (location.hash = titleURL(id));
+  const found = results.find(x => x.id === id), label = button?.textContent;
+  if (!found) return;
+  if (button) { button.disabled = true; button.textContent = "Loading…"; }
+  const {rec, problem} = await withDetails(found);
+  if (button) { button.disabled = false; button.textContent = label; }
+  if (problem) toast(problem);
+  if (library.some(x => x.id === id)) return renderResults();
+  if (action === "add") {
+    if (commit([...library, {...rec, status:"planned", rating:null, start:"", finish:"", favourites:"", notes:"", added:Date.now(), updated:Date.now()}])) {
+      renderResults(); toast(`Added “${rec.title}” to Planned`);
+    }
+  } else if (item.isConnected && !$("#search").hidden) { previews.set(id, rec); location.hash = titleURL(id); }
+};
+$("#manual").onclick = () => {
+  const id = "manual:" + Date.now();
+  previews.set(id, {id, category:addCat, source:"Added by you", title:$("#q").value.trim() || "Untitled",
+    alt:[], synopsis:"", cover:"", creators:[], genres:[], characters:[], extra:[]});
+  location.hash = titleURL(id);
+};
 
-/* ---------- settings ---------- */
-$("#test").onclick = async () => {
-  const tests = [["AniList", () => anilist("Frieren", "anime", 1)], ["Kitsu", () => kitsu("Frieren", "anime")],
-    ["TVmaze", () => tvmaze("Goblin")], ["Open Library", () => openLibrary("Pride and Prejudice")],
-    ...(getKey() ? [["Google Books", () => googleBooks("Pride and Prejudice")]] : [])];
-  $("#testOut").innerHTML = "";
-  for (const [name, fn] of tests) {
-    const div = document.createElement("div");
-    div.className = "notice"; div.textContent = name + ": testing…"; $("#testOut").append(div);
-    try { const r = await fn(); div.textContent = `✅ ${name}: ${r.length} result(s)${r[0] ? ", first: " + r[0].title : ""}`; }
-    catch (e) { div.className = "notice bad"; div.textContent = `❌ ${name}: ${e.message}`; }
+/* ---------- routing and events ---------- */
+let shownHash = "";
+function route() {
+  const [, name = "home", ...rest] = location.hash.split("/");
+  let arg = rest.join("/");
+  try { arg = decodeURIComponent(arg); } catch (e) {}
+  return {name, arg};
+}
+function render() {
+  const {name, arg} = route(), page = $("#page");
+  if (name === "library" && (arg === "all" || CATS[arg])) filters.cat = arg;
+  $("#search").hidden = name !== "search";
+  page.hidden = name === "search";
+  const pages = {home, library:libraryPage, collections:collectionsPage, collection:() => collectionPage(arg),
+    stats:statsPage, settings:settingsPage, title:() => titlePage(arg)};
+  page.innerHTML = name === "search" ? "" : (pages[name] || home)();
+  const nav = {title:"library", collection:"collections"}[name] || name;
+  document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === nav ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  dirty = false; shownHash = location.hash;
+}
+addEventListener("hashchange", () => {
+  if (location.hash === shownHash) return;
+  if (dirty && !confirm("Leave without saving your changes?")) return history.replaceState(null, "", shownHash);
+  const before = route();
+  render(); scrollTo(0, 0);
+  const view = before.name === "search" ? $("#search") : $("#page");
+  view.classList.remove("view"); void view.offsetWidth; view.classList.add("view");
+  if (before.name === "search") renderResults();
+});
+addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+
+const page = $("#page");
+page.addEventListener("input", e => {
+  if (e.target.closest('[data-form="entry"]')) dirty = true;
+  if (e.target.dataset.filter === "q") { filters.q = e.target.value; $("#libBody").innerHTML = libraryBody(); }
+});
+page.addEventListener("change", e => {
+  const t = e.target, {filter, set, act} = t.dataset;
+  if (t.closest('[data-form="entry"]')) dirty = true;
+  if (filter && filter !== "q") { filters[filter] = filter === "fav" ? t.checked : t.value; $("#libBody").innerHTML = libraryBody(); }
+  if (set) setSetting(set, t.type === "checkbox" ? t.checked : t.value);
+  if (act === "import") importBackup(t);
+});
+page.addEventListener("submit", e => {
+  e.preventDefault();
+  const form = e.target;
+  if (form.dataset.form === "entry") return saveEntry(form);
+  const f = Object.fromEntries(new FormData(form)), name = f.name.trim(), id = form.dataset.id || newId();
+  if (!name) return;
+  const c = {id, name, description:f.description.trim(), updated:Date.now()};
+  const collections = form.dataset.id ? meta.collections.map(x => x.id === id ? c : x) : [...meta.collections, c];
+  if (commit(library, {...meta, collections})) { render(); toast("Collection saved"); }
+});
+page.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const {act, plus, char, tag, accent} = b.dataset, form = b.closest("form");
+  if (plus) {
+    const item = library.find(x => x.id === plus), total = totalOf(item), next = (item.progress || 0) + 1;
+    if (total && next > total) return toast("Already at the end. Mark it Completed on its page.");
+    if (commit(library.map(x => x.id === plus ? {...x, progress:next, added:addedAt(x), updated:Date.now()} : x))) render();
   }
-};
-$("#export").onclick = () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(library, null, 2)], {type:"application/json"}));
-  a.download = "the-archive-backup.json"; a.click(); URL.revokeObjectURL(a.href);
-};
-$("#import").onchange = async e => {
-  try {
-    const data = JSON.parse(await e.target.files[0].text());
-    if (!Array.isArray(data) || !data.every(x => x && typeof x.id === "string" && typeof x.title === "string" && CATS[x.category] && STATUS[x.status]))
-      throw new Error("this is not an archive backup");
-    const merged = new Map(library.map(x => [x.id, x]));
-    for (const x of data) if (!merged.has(x.id) || (x.updated || 0) > (merged.get(x.id).updated || 0)) merged.set(x.id, x);
-    const before = library; library = [...merged.values()];
-    if (!persist()) library = before; else alert(`Imported. Your library now has ${library.length} title(s).`);
-    renderLibrary();
-  } catch (err) { alert("Import failed: " + err.message); }
-  e.target.value = "";
-};
-$("#gkey").value = getKey();
-$("#saveKey").onclick = () => {
-  try { localStorage.setItem(KEY + ".gkey", $("#gkey").value.trim()); alert("Saved."); }
-  catch (e) { alert("This browser would not save the key."); }
-};
+  if (char) {
+    form.favourites.value = uniq([...form.favourites.value.split(",").map(s => s.trim()), char]).join(", ");
+    dirty = true;
+  }
+  if (tag) { filters.q = "#" + tag; filters.cat = "all"; filters.status = ""; filters.fav = false; location.hash = "#/library/all"; }
+  if (accent) { setSetting("accent", accent); render(); }
+  if (act === "back") history.length > 1 ? history.back() : location.hash = "#/library";
+  if (act === "del") {
+    const item = library.find(x => x.id === form.dataset.id);
+    if (item && confirm(`Delete “${item.title}” and everything you wrote about it?`) && commit(library.filter(x => x.id !== item.id))) {
+      dirty = false; location.hash = "#/library"; renderResults(); toast("Deleted");
+    }
+  }
+  if (act === "delcol") {
+    const id = form.dataset.id;
+    if (confirm("Delete this collection? The titles stay in your library.") &&
+        commit(library.map(x => arr(x.collections).includes(id) ? {...x, collections:x.collections.filter(c => c !== id)} : x),
+          {...meta, collections:meta.collections.filter(c => c.id !== id)})) location.hash = "#/collections";
+  }
+  if (act === "export") exportBackup();
+  if (act === "exportpre") download(localStorage.getItem(KEY + ".preupgrade"), "the-archive-before-upgrade.json");
+  if (act === "test") testConnections();
+  if (act === "savekey") {
+    try { localStorage.setItem(KEY + ".gkey", $("#gkey").value.trim()); toast("Key saved"); }
+    catch (err) { alert("This browser would not save the key."); }
+  }
+});
+// another tab changed the data: reload it so this tab never writes over it with an old copy
+addEventListener("storage", e => {
+  if (e.key && !e.key.startsWith(KEY)) return;
+  load(); applyTheme();
+  if (!dirty) { render(); renderResults(); } else toast("Your library changed in another tab.");
+});
 
 /* ---------- start ---------- */
 const warn = m => $("#warn").insertAdjacentHTML("beforeend", `<div class="notice bad">${esc(m)}</div>`);
+load(); applyTheme(); drawAddCats(); render();
 if (location.protocol === "file:") warn("You opened this as a local file. Some sources (AniList especially) may refuse it. Host it on a web address, or run a local server.");
 if (storageBroken) warn("Saved data could not be read, so saving is turned off to avoid overwriting it.");
 let cspWarned = false;
 document.addEventListener("securitypolicyviolation", e => {
   if (e.effectiveDirective === "connect-src" && !cspWarned) { cspWarned = true; warn("This preview blocks outside connections, so search cannot work here. Open the file on your own web address."); }
 });
-drawAddCats(); renderLibrary();
 </script>
 </body>
 </html>
