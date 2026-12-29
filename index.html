@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the archive</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7fb;--card:#fff;--ink:#3d3550;--soft:#766d8a;--line:#ece4f0;--accent:#6f5a9e;
+--anime:#e4dbfa;--drama:#fbdbe6;--book:#d6f0e2;--manga:#fdeec4;--note:#dcecfb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Nunito,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:auto;padding:16px}
+h1{font:italic 500 34px Fraunces,Georgia,serif;margin:8px 0 2px}
+h2{font:500 22px Fraunces,Georgia,serif;margin:0 0 8px}
+.muted{color:var(--soft);font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+button{border:0;border-radius:999px;padding:9px 16px;background:var(--anime);font-weight:800;cursor:pointer}
+button.ghost{background:transparent;border:1.5px solid var(--line)}
+button.on{background:var(--accent);color:#fff}
+button.danger{background:var(--drama)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.nowrap{flex-wrap:nowrap}.row.nowrap button{white-space:nowrap}
+nav{margin:14px 0}
+.chips{margin:10px 0}
+.notice{background:var(--note);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px}
+.notice.bad{background:var(--drama)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:12px}
+.item{background:var(--card);border-radius:18px;padding:8px;box-shadow:0 2px 10px #6f5a9e14;text-align:left;border:0;font-weight:400}
+.cover{aspect-ratio:2/3;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;font:italic 500 15px Fraunces,serif}
+.cover img{width:100%;height:100%;object-fit:cover}
+.item b{display:block;margin:8px 2px 0;line-height:1.3;font-size:14px}
+.anime{background:var(--anime)}.drama{background:var(--drama)}.book{background:var(--book)}.manga{background:var(--manga)}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;margin:4px 4px 0 0;background:var(--line)}
+dialog{border:0;border-radius:22px;padding:0;width:min(680px,94vw);max-height:92vh;color:inherit;background:var(--card)}
+dialog::backdrop{background:#3d355066}
+.pad{padding:18px}
+.head{display:grid;grid-template-columns:120px 1fr;gap:14px}
+.head .cover{align-self:start}
+label{display:block;font-weight:800;font-size:13px;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.syn{white-space:pre-line;font-size:14px}
+a{color:var(--accent)}
+footer{margin:36px 0 10px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>the archive</h1>
+  <div class="muted">everything you've watched and read, in one soft little place</div>
+  <nav class="row">
+    <button id="tabLib" class="on">My library</button>
+    <button id="tabAdd" class="ghost">Add a title</button>
+    <button id="tabSet" class="ghost">Settings</button>
+  </nav>
+  <div id="warn"></div>
+
+  <section id="lib">
+    <div class="row chips" id="libCats"></div>
+    <div class="two">
+      <input id="libQ" type="search" placeholder="Search title, note, character…" aria-label="Search library">
+      <select id="libStatus" aria-label="Filter by status"></select>
+    </div>
+    <select id="libSort" aria-label="Sort" style="margin-top:8px">
+      <option value="updated">Recently updated</option><option value="rating">Highest rating</option><option value="title">Title A–Z</option>
+    </select>
+    <div id="libGrid" class="grid"></div>
+  </section>
+
+  <section id="add" hidden>
+    <div class="row chips" id="addCats"></div>
+    <form id="searchForm" class="row nowrap">
+      <input id="q" type="search" placeholder="Type a title…" aria-label="Title to search" required minlength="2">
+      <button>Search</button>
+    </form>
+    <label id="asianBox" style="font-weight:400" hidden><input type="checkbox" id="asian" checked style="width:auto"> Asian dramas only</label>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="results" class="grid"></div>
+    <p><button id="manual" class="ghost">Can't find it? Add it by hand</button></p>
+  </section>
+
+  <section id="set" hidden>
+    <h2>Connection test</h2>
+    <p class="muted">Sends one real request to each source and shows what came back.</p>
+    <button id="test">Test connections</button>
+    <div id="testOut"></div>
+    <h2 style="margin-top:24px">Backup</h2>
+    <p class="muted">Your library lives only in this browser. Clearing site data deletes it, so export now and then.</p>
+    <div class="row">
+      <button id="export">Export backup</button>
+      <label class="muted" style="margin:0">Import: <input type="file" id="import" accept=".json,application/json"></label>
+    </div>
+    <h2 style="margin-top:24px">Google Books key (optional)</h2>
+    <p class="muted">Books use Open Library. A free Google Books API key adds a backup source. It is stored only in this browser. In Google Cloud, restrict it to the Books API and your site's address.</p>
+    <div class="row nowrap"><input id="gkey" type="password" autocomplete="off" aria-label="Google Books API key"><button id="saveKey">Save</button></div>
+  </section>
+
+  <footer class="muted">
+    Data: <a href="https://anilist.co">AniList</a>, <a href="https://kitsu.app">Kitsu</a>,
+    <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA), <a href="https://openlibrary.org">Open Library</a>, Google Books.
+  </footer>
+</div>
+<dialog id="dlg"></dialog>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const CATS = {anime:"Anime", drama:"Dramas", book:"Books", manga:"Manga & manhwa"};
+const STATUS = {planned:"Planned", current:"In progress", done:"Completed", paused:"Paused", dropped:"Dropped"};
+const statusLabel = (s, c) => s === "current" ? (c === "anime" || c === "drama" ? "Watching" : "Reading") : STATUS[s];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const https = u => typeof u === "string" && /^https?:\/\//i.test(u) ? u.replace(/^http:/i, "https:") : "";
+const plain = h => {
+  const t = String(h ?? "").replace(/<br\s*\/?>|<\/p>/gi, "\n");
+  return new DOMParser().parseFromString(t, "text/html").body.textContent.replace(/\n{3,}/g, "\n\n").trim();
+};
+const uniq = a => [...new Set((a || []).filter(Boolean))];
+const year = d => d ? +String(d).slice(0, 4) || null : null;
+
+/* ---------- storage ---------- */
+const KEY = "thearchive.v1";
+let library = [], storageBroken = false;
+try { library = JSON.parse(localStorage.getItem(KEY)) || []; }
+catch (e) { storageBroken = true; }
+function persist() {
+  try {
+    if (storageBroken) throw new Error("unreadable");
+    localStorage.setItem(KEY, JSON.stringify(library));
+    return true;
+  } catch (e) {
+    alert("Could not save in this browser. Nothing was stored. (" + e.message + ")");
+    return false;
+  }
+}
+
+/* ---------- network ---------- */
+async function getJSON(url, options = {}) {
+  let res;
+  try {
+    res = await fetch(url, {...options, signal: AbortSignal.timeout(12000)});
+  } catch (e) {
+    if (e.name === "TimeoutError") throw new Error("no answer after 12 seconds");
+    throw new Error(navigator.onLine === false ? "you appear to be offline"
+      : "the browser could not complete the request (blocked by this page's host, an ad blocker or network, or the service is down)");
+  }
+  if (!res.ok) {
+    let detail = "";
+    try { const b = await res.json(); detail = b.errors?.[0]?.message || b.error?.message || b.message || ""; } catch (e) {}
+    const why = res.status === 429 ? "rate limit reached, wait a minute" : detail || res.statusText || "request refused";
+    throw new Error(`HTTP ${res.status}: ${why}`);
+  }
+  try { return await res.json(); }
+  catch (e) { throw new Error("the service sent something that was not data"); }
+}
+
+/* ---------- sources: each returns the same record shape ---------- */
+async function anilist(q, cat, limit = 18) {
+  const query = `query($q:String,$t:MediaType,$n:Int){Page(perPage:$n){media(search:$q,type:$t,isAdult:false){
+    id title{romaji english native} synonyms description(asHtml:false) coverImage{extraLarge large}
+    startDate{year} genres format status episodes chapters volumes countryOfOrigin siteUrl
+    studios(isMain:true){nodes{name}} staff(perPage:6,sort:RELEVANCE){edges{role node{name{full}}}}
+    characters(perPage:15,sort:[ROLE,RELEVANCE]){nodes{name{full}}}}}}`;
+  const j = await getJSON("https://graphql.anilist.co", {method:"POST",
+    headers:{"Content-Type":"application/json", Accept:"application/json"},
+    body:JSON.stringify({query, variables:{q, t: cat === "anime" ? "ANIME" : "MANGA", n: limit}})});
+  if (!j.data?.Page) throw new Error(j.errors?.[0]?.message || "unexpected response");
+  return j.data.Page.media.map(m => {
+    const title = m.title.english || m.title.romaji || m.title.native;
+    const staff = (m.staff?.edges || []).filter(e => cat === "anime" ? /^(original creator|director)/i.test(e.role) : /story|art|original/i.test(e.role));
+    const studios = (m.studios?.nodes || []).map(s => s.name);
+    return {id:"anilist:" + m.id, category:cat, source:"AniList", url:https(m.siteUrl), title,
+      alt: uniq([m.title.romaji, m.title.english, m.title.native, ...(m.synonyms || [])]).filter(t => t !== title),
+      synopsis: plain(m.description), cover: https(m.coverImage?.extraLarge || m.coverImage?.large),
+      creators: uniq([...studios.map(s => s + " (studio)"), ...staff.map(e => `${e.node.name.full} (${e.role})`)]),
+      year: m.startDate?.year || null, genres: m.genres || [],
+      characters: uniq((m.characters?.nodes || []).map(c => c.name.full)),
+      extra: uniq([m.format?.replace(/_/g, " "), {KR:"Korea", CN:"China", JP:"Japan", TW:"Taiwan"}[m.countryOfOrigin],
+        m.status?.replace(/_/g, " ").toLowerCase(), m.episodes && m.episodes + " episodes",
+        m.chapters && m.chapters + " chapters", m.volumes && m.volumes + " volumes"])};
+  });
+}
+
+async function kitsu(q, cat) {
+  const kind = cat === "anime" ? "anime" : "manga";
+  const p = new URLSearchParams({"filter[text]":q, "page[limit]":"18", include:"categories"});
+  const j = await getJSON(`https://kitsu.app/api/edge/${kind}?${p}`, {headers:{Accept:"application/vnd.api+json"}});
+  if (!Array.isArray(j.data)) throw new Error("unexpected response");
+  const cats = Object.fromEntries((j.included || []).filter(i => i.type === "categories").map(i => [i.id, i.attributes.title]));
+  return j.data.filter(d => d.attributes.ageRating !== "R18").map(d => {
+    const a = d.attributes, title = a.titles?.en || a.canonicalTitle;
+    return {id:`kitsu:${kind}:${d.id}`, category:cat, source:"Kitsu", url:`https://kitsu.app/${kind}/${encodeURIComponent(a.slug || d.id)}`, title,
+      alt: uniq([a.canonicalTitle, ...Object.values(a.titles || {}), ...(a.abbreviatedTitles || [])]).filter(t => t !== title),
+      synopsis: plain(a.synopsis), cover: https(a.posterImage?.large || a.posterImage?.medium || a.posterImage?.original),
+      creators: [], year: year(a.startDate),
+      genres: (d.relationships?.categories?.data || []).map(c => cats[c.id]).filter(Boolean),
+      characters: [],
+      extra: uniq([a.subtype, a.status, a.episodeCount && a.episodeCount + " episodes",
+        a.chapterCount && a.chapterCount + " chapters", a.volumeCount && a.volumeCount + " volumes"])};
+  });
+}
+
+const ASIAN_CC = ["KR","JP","CN","TW","TH","HK","PH","VN","ID","MY","SG","IN"];
+const ASIAN_LANG = ["Korean","Japanese","Chinese","Thai","Tagalog","Vietnamese","Indonesian","Malay","Hindi"];
+function tvRecord(s) {
+  const home = s.network || s.webChannel;
+  return {id:"tvmaze:" + s.id, category:"drama", source:"TVmaze", url:https(s.url), title:s.name, alt:[],
+    synopsis: plain(s.summary), cover: https(s.image?.original || s.image?.medium),
+    creators: home ? [home.name + " (network)"] : [], year: year(s.premiered), genres: s.genres || [], characters: [],
+    extra: uniq([s.language, home?.country?.name, s.status, s.type]),
+    asian: ASIAN_LANG.includes(s.language) || ASIAN_CC.includes(home?.country?.code)};
+}
+async function tvmaze(q) {
+  const j = await getJSON("https://api.tvmaze.com/search/shows?q=" + encodeURIComponent(q));
+  return j.map(x => tvRecord(x.show));
+}
+async function tvDetails(rec) {
+  const s = await getJSON(`https://api.tvmaze.com/shows/${encodeURIComponent(rec.id.split(":")[1])}?embed[]=cast&embed[]=crew&embed[]=akas`);
+  const crew = (s._embedded?.crew || []).filter(c => /creator|director|writer/i.test(c.type)).slice(0, 5);
+  return {...rec,
+    creators: uniq([...crew.map(c => `${c.person.name} (${c.type})`), ...rec.creators]),
+    alt: uniq((s._embedded?.akas || []).map(a => a.name)).filter(n => n !== rec.title),
+    characters: uniq((s._embedded?.cast || []).map(c => c.character.name))};
+}
+
+async function openLibrary(q) {
+  const p = new URLSearchParams({q, limit:"18", fields:"key,title,author_name,first_publish_year,cover_i,subject,number_of_pages_median"});
+  const j = await getJSON("https://openlibrary.org/search.json?" + p);
+  if (!Array.isArray(j.docs)) throw new Error("unexpected response");
+  return j.docs.map(d => ({id:"openlibrary:" + d.key, category:"book", source:"Open Library", url:"https://openlibrary.org" + d.key,
+    title:d.title, alt:[], synopsis:"", cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : "",
+    creators: d.author_name || [], year: d.first_publish_year || null, genres: (d.subject || []).slice(0, 8), characters: [],
+    extra: d.number_of_pages_median ? [d.number_of_pages_median + " pages"] : []}));
+}
+async function olDetails(rec) {
+  const w = await getJSON(`https://openlibrary.org${rec.id.slice("openlibrary:".length)}.json`);
+  return {...rec, synopsis: plain(typeof w.description === "string" ? w.description : w.description?.value),
+    characters: uniq(w.subject_people).slice(0, 20)};
+}
+const getKey = () => { try { return localStorage.getItem(KEY + ".gkey") || ""; } catch (e) { return ""; } };
+async function googleBooks(q) {
+  const p = new URLSearchParams({q, maxResults:"18", key:getKey()});
+  const j = await getJSON("https://www.googleapis.com/books/v1/volumes?" + p);
+  return (j.items || []).map(({id, volumeInfo:v}) => ({id:"google:" + id, category:"book", source:"Google Books", url:https(v.infoLink),
+    title:v.title, alt: v.subtitle ? [`${v.title}: ${v.subtitle}`] : [], synopsis: plain(v.description),
+    cover: https(v.imageLinks?.thumbnail), creators: v.authors || [], year: year(v.publishedDate),
+    genres: v.categories || [], characters: [], extra: v.pageCount ? [v.pageCount + " pages"] : []}));
+}
+
+const sourcesFor = cat => cat === "drama" ? [["TVmaze", tvmaze]]
+  : cat === "book" ? [["Open Library", openLibrary], ...(getKey() ? [["Google Books", googleBooks]] : [])]
+  : [["AniList", anilist], ["Kitsu", kitsu]];
+
+/* ---------- views ---------- */
+let addCat = "anime", libCat = "all", results = [], searchRun = 0;
+const coverHTML = r => `<div class="cover ${esc(r.category)}">${https(r.cover)
+  ? `<img src="${esc(https(r.cover))}" alt="Cover of ${esc(r.title)}" loading="lazy" data-title="${esc(r.title)}">` : esc(r.title)}</div>`;
+document.addEventListener("error", e => {
+  if (e.target.tagName === "IMG") e.target.replaceWith(document.createTextNode(e.target.dataset.title || "No cover"));
+}, true);
+
+function show(tab) {
+  for (const [id, btn] of [["lib","#tabLib"], ["add","#tabAdd"], ["set","#tabSet"]]) {
+    $("#" + id).hidden = id !== tab;
+    $(btn).className = id === tab ? "on" : "ghost";
+  }
+}
+$("#tabLib").onclick = () => show("lib");
+$("#tabAdd").onclick = () => show("add");
+$("#tabSet").onclick = () => show("set");
+
+function chips(el, entries, current, pick) {
+  el.innerHTML = entries.map(([k, v]) => `<button type="button" data-k="${k}" class="${k === current ? "on" : "ghost"}">${esc(v)}</button>`).join("");
+  el.onclick = e => { const k = e.target.dataset.k; if (k) pick(k); };
+}
+function drawAddCats() {
+  chips($("#addCats"), Object.entries(CATS), addCat, k => {
+    addCat = k; results = []; searchRun++; $("#results").innerHTML = $("#status").innerHTML = ""; drawAddCats();
+  });
+  $("#asianBox").hidden = addCat !== "drama";
+}
+
+function renderLibrary() {
+  chips($("#libCats"), [["all", `All (${library.length})`], ...Object.entries(CATS).map(([k, v]) =>
+    [k, `${v} (${library.filter(e => e.category === k).length})`])], libCat, k => { libCat = k; renderLibrary(); });
+  const q = $("#libQ").value.trim().toLowerCase(), st = $("#libStatus").value, sort = $("#libSort").value;
+  const list = library.filter(e => (libCat === "all" || e.category === libCat) && (!st || e.status === st) &&
+    (!q || [e.title, ...(e.alt || []), ...(e.creators || []), ...(e.genres || []), e.favourites, e.notes].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => sort === "title" ? a.title.localeCompare(b.title) : sort === "rating" ? (b.rating || 0) - (a.rating || 0) : b.updated - a.updated);
+  $("#libGrid").innerHTML = list.map(e => `<button class="item" data-id="${esc(e.id)}">${coverHTML(e)}<b>${esc(e.title)}</b>
+    <span class="tag ${esc(e.category)}">${esc(statusLabel(e.status, e.category))}</span>${e.rating ? `<span class="tag">★ ${esc(e.rating)}</span>` : ""}</button>`).join("")
+    || `<p class="muted">${library.length ? "Nothing matches these filters." : "Your shelves are empty. Tap “Add a title” to start."}</p>`;
+}
+$("#libGrid").onclick = e => { const b = e.target.closest("[data-id]"); if (b) openEntry(library.find(x => x.id === b.dataset.id)); };
+$("#libQ").oninput = $("#libStatus").onchange = $("#libSort").onchange = renderLibrary;
+$("#libStatus").innerHTML = `<option value="">Any status</option>` +
+  Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${k === "current" ? "Watching / reading" : v}</option>`).join("");
+
+function renderResults() {
+  const onlyAsian = addCat === "drama" && $("#asian").checked;
+  const list = results.filter(r => !onlyAsian || r.asian);
+  const hidden = results.length - list.length;
+  $("#results").innerHTML = list.map(r => `<button class="item" data-id="${esc(r.id)}">${coverHTML(r)}<b>${esc(r.title)}</b>
+    <span class="muted">${esc([r.year, r.creators[0]].filter(Boolean).join(" · "))}</span><br>
+    <span class="tag">${esc(r.source)}</span>${library.some(e => e.id === r.id) ? '<span class="tag book">Saved</span>' : ""}</button>`).join("")
+    + (hidden ? `<p class="muted">${hidden} non-Asian result(s) hidden. Untick the box to see them.</p>` : "");
+}
+$("#asian").onchange = renderResults;
+
+$("#searchForm").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#q").value.trim(), cat = addCat, run = ++searchRun, failed = [];
+  if (q.length < 2) return;
+  results = []; $("#results").innerHTML = "";
+  let answered = "";
+  for (const [name, fn] of sourcesFor(cat)) {
+    $("#status").innerHTML = `<div class="notice">Searching ${esc(name)}…</div>`;
+    try {
+      const found = await fn(q, cat);
+      if (run !== searchRun) return;
+      answered = name;
+      if (found.length) { results = found; break; }
+    } catch (err) {
+      if (run !== searchRun) return;
+      failed.push(`${name} failed: ${err.message}.`);
+    }
+  }
+  const msg = [...failed];
+  if (results.length) msg.push(failed.length ? `Showing results from ${results[0].source} instead.` : "");
+  else msg.push(answered ? `No matches on ${answered}. Try another spelling or the romanised title.` : "No search could be completed, so there are no results to show.");
+  $("#status").innerHTML = msg.filter(Boolean).length ? `<div class="notice ${results.length ? "" : "bad"}">${msg.filter(Boolean).map(esc).join("<br>")}</div>` : "";
+  renderResults();
+};
+
+$("#results").onclick = async e => {
+  const b = e.target.closest("[data-id]"); if (!b) return;
+  const saved = library.find(x => x.id === b.dataset.id);
+  if (saved) return openEntry(saved);
+  let rec = results.find(x => x.id === b.dataset.id), problem = "";
+  const details = rec.source === "TVmaze" ? tvDetails : rec.source === "Open Library" ? olDetails : null;
+  if (details) {
+    b.disabled = true;
+    try { rec = await details(rec); }
+    catch (err) { problem = `Some details could not be loaded: ${err.message}.`; }
+    b.disabled = false;
+  }
+  openEntry(rec, problem);
+};
+
+/* ---------- entry editor ---------- */
+function openEntry(r, problem = "") {
+  const saved = library.find(x => x.id === r.id), e = saved || {status:"planned"};
+  const manual = r.source === "Added by you", d = $("#dlg");
+  d.innerHTML = `<form class="pad" id="entry">
+    <div class="head">${coverHTML(r)}<div>
+      <h2>${esc(r.title)}</h2>
+      <div class="muted">${esc([CATS[r.category], r.year, ...(r.extra || [])].filter(Boolean).join(" · "))}</div>
+      <p class="muted">${esc((r.creators || []).join(", ") || "Creator not provided by source")}</p>
+      ${(r.genres || []).map(g => `<span class="tag ${esc(r.category)}">${esc(g)}</span>`).join("")}
+    </div></div>
+    ${problem ? `<div class="notice bad">${esc(problem)}</div>` : ""}
+    ${r.alt?.length ? `<p class="muted"><b>Also known as:</b> ${esc(r.alt.slice(0, 12).join(" · "))}</p>` : ""}
+    <p class="syn">${esc(r.synopsis || "No synopsis provided by the source.")}</p>
+    <p class="muted">Source: ${https(r.url) ? `<a href="${esc(https(r.url))}" target="_blank" rel="noopener">${esc(r.source)}</a>` : esc(r.source)}</p>
+    ${manual ? `<label>Title<input name="title" required value="${esc(r.title)}"></label>
+      <label>Cover image link (optional)<input name="cover" type="url" value="${esc(r.cover)}"></label>
+      <label>Author / studio<input name="creator" value="${esc((r.creators || []).join(", "))}"></label>
+      <label>Your synopsis<textarea name="synopsis" rows="3">${esc(r.synopsis)}</textarea></label>` : ""}
+    <div class="two">
+      <label>Status<select name="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${k === e.status ? "selected" : ""}>${statusLabel(k, r.category)}</option>`).join("")}</select></label>
+      <label>Rating (0–10)<input name="rating" type="number" min="0" max="10" step="0.1" value="${esc(e.rating ?? "")}"></label>
+      <label>Started<input name="start" type="date" value="${esc(e.start || "")}"></label>
+      <label>Finished<input name="finish" type="date" value="${esc(e.finish || "")}"></label>
+    </div>
+    <label>Favourite characters<input name="favourites" list="chars" value="${esc(e.favourites || "")}" placeholder="Separate with commas">
+      <datalist id="chars">${(r.characters || []).map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
+    ${r.characters?.length ? `<div>${r.characters.slice(0, 15).map(c => `<button type="button" class="ghost tag" data-char="${esc(c)}">+ ${esc(c)}</button>`).join("")}</div>` : ""}
+    <label>Notes<textarea name="notes" rows="4">${esc(e.notes || "")}</textarea></label>
+    <div class="row" style="margin-top:16px">
+      <button class="on">${saved ? "Save changes" : "Add to library"}</button>
+      <button type="button" class="ghost" id="close">Close</button>
+      ${saved ? '<button type="button" class="danger" id="del">Delete</button>' : ""}
+    </div></form>`;
+  const form = d.querySelector("form");
+  form.onclick = ev => {
+    const c = ev.target.dataset.char; if (!c) return;
+    const list = form.favourites.value.split(",").map(s => s.trim()).filter(Boolean);
+    form.favourites.value = uniq([...list, c]).join(", ");
+  };
+  form.onsubmit = ev => {
+    ev.preventDefault();
+    const f = Object.fromEntries(new FormData(form));
+    if (f.start && f.finish && f.finish < f.start) return alert("The finish date is before the start date.");
+    const rec = {...r, status:f.status, rating: f.rating === "" ? null : +f.rating, start:f.start, finish:f.finish,
+      favourites:f.favourites, notes:f.notes, updated:Date.now()};
+    if (manual) Object.assign(rec, {title:f.title.trim() || r.title, cover:https(f.cover), synopsis:f.synopsis, creators:f.creator ? [f.creator] : []});
+    const before = library;
+    library = [...library.filter(x => x.id !== r.id), rec];
+    if (!persist()) { library = before; return; }
+    d.close(); renderLibrary(); renderResults();
+  };
+  d.querySelector("#close").onclick = () => d.close();
+  const del = d.querySelector("#del");
+  if (del) del.onclick = () => {
+    if (!confirm(`Delete “${r.title}” and your notes about it?`)) return;
+    const before = library;
+    library = library.filter(x => x.id !== r.id);
+    if (!persist()) { library = before; return; }
+    d.close(); renderLibrary(); renderResults();
+  };
+  d.showModal(); d.scrollTop = 0;
+}
+$("#manual").onclick = () => openEntry({id:"manual:" + Date.now(), category:addCat, source:"Added by you",
+  title:$("#q").value.trim() || "Untitled", alt:[], synopsis:"", cover:"", creators:[], genres:[], characters:[], extra:[]});
+
+/* ---------- settings ---------- */
+$("#test").onclick = async () => {
+  const tests = [["AniList", () => anilist("Frieren", "anime", 1)], ["Kitsu", () => kitsu("Frieren", "anime")],
+    ["TVmaze", () => tvmaze("Goblin")], ["Open Library", () => openLibrary("Pride and Prejudice")],
+    ...(getKey() ? [["Google Books", () => googleBooks("Pride and Prejudice")]] : [])];
+  $("#testOut").innerHTML = "";
+  for (const [name, fn] of tests) {
+    const div = document.createElement("div");
+    div.className = "notice"; div.textContent = name + ": testing…"; $("#testOut").append(div);
+    try { const r = await fn(); div.textContent = `✅ ${name}: ${r.length} result(s)${r[0] ? ", first: " + r[0].title : ""}`; }
+    catch (e) { div.className = "notice bad"; div.textContent = `❌ ${name}: ${e.message}`; }
+  }
+};
+$("#export").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(library, null, 2)], {type:"application/json"}));
+  a.download = "the-archive-backup.json"; a.click(); URL.revokeObjectURL(a.href);
+};
+$("#import").onchange = async e => {
+  try {
+    const data = JSON.parse(await e.target.files[0].text());
+    if (!Array.isArray(data) || !data.every(x => x && typeof x.id === "string" && typeof x.title === "string" && CATS[x.category] && STATUS[x.status]))
+      throw new Error("this is not an archive backup");
+    const merged = new Map(library.map(x => [x.id, x]));
+    for (const x of data) if (!merged.has(x.id) || (x.updated || 0) > (merged.get(x.id).updated || 0)) merged.set(x.id, x);
+    const before = library; library = [...merged.values()];
+    if (!persist()) library = before; else alert(`Imported. Your library now has ${library.length} title(s).`);
+    renderLibrary();
+  } catch (err) { alert("Import failed: " + err.message); }
+  e.target.value = "";
+};
+$("#gkey").value = getKey();
+$("#saveKey").onclick = () => {
+  try { localStorage.setItem(KEY + ".gkey", $("#gkey").value.trim()); alert("Saved."); }
+  catch (e) { alert("This browser would not save the key."); }
+};
+
+/* ---------- start ---------- */
+const warn = m => $("#warn").insertAdjacentHTML("beforeend", `<div class="notice bad">${esc(m)}</div>`);
+if (location.protocol === "file:") warn("You opened this as a local file. Some sources (AniList especially) may refuse it. Host it on a web address, or run a local server.");
+if (storageBroken) warn("Saved data could not be read, so saving is turned off to avoid overwriting it.");
+let cspWarned = false;
+document.addEventListener("securitypolicyviolation", e => {
+  if (e.effectiveDirective === "connect-src" && !cspWarned) { cspWarned = true; warn("This preview blocks outside connections, so search cannot work here. Open the file on your own web address."); }
+});
+drawAddCats(); renderLibrary();
+</script>
+</body>
+</html>
