@@ -8,10 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
 :root{--accent:#6d4a7c;--on-accent:#fff;--bg:#fbf8f2;--card:#fffdfa;--ink:#32243b;--soft:#75687d;--line:#ebe3ea;
---anime:#e6defa;--drama:#f9dde6;--book:#dcefe2;--manga:#fbeccb;--note:#e2edf9;--bad:#fadce0;
+--anime:#e6defa;--drama:#f9dde6;--book:#dcefe2;--manga:#fbeccb;--note:#e2edf9;--movie:#e8e4da;--series:#d9eeee;--bad:#fadce0;
 --serif:Fraunces,Georgia,serif;--shadow:0 1px 2px #32243b0d,0 10px 28px -14px #32243b33;color-scheme:light}
 :root[data-mode=dark]{--bg:#17121c;--card:#221b29;--ink:#f2ebf4;--soft:#b3a6bb;--line:#372d40;
---anime:#3b3158;--drama:#4e2c3b;--book:#26443a;--manga:#4a3d22;--note:#283a52;--bad:#55282f;--shadow:0 12px 30px -14px #000a;color-scheme:dark}
+--anime:#3b3158;--drama:#4e2c3b;--book:#26443a;--manga:#4a3d22;--note:#283a52;--movie:#413b30;--series:#23434a;--bad:#55282f;--shadow:0 12px 30px -14px #000a;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:400 15px/1.55 "DM Sans",system-ui,sans-serif;min-height:100vh;
@@ -56,7 +56,7 @@ nav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 @media(hover:hover){.book-card:hover .cover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 20px 30px -14px #32243b66}}
 .heart{position:absolute;top:6px;right:8px;z-index:1;color:#fff;text-shadow:0 1px 5px #000b;font:normal 18px sans-serif}
 .book-card b{display:block;margin-top:9px;line-height:1.3;font-size:14px;overflow-wrap:anywhere}
-.anime{background:var(--anime)}.drama{background:var(--drama)}.book{background:var(--book)}.manga{background:var(--manga)}
+.anime{background:var(--anime)}.drama{background:var(--drama)}.book{background:var(--book)}.manga{background:var(--manga)}.movie{background:var(--movie)}.series{background:var(--series)}
 .tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--ink) 8%,transparent);border:0;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
 button.tag{cursor:pointer}
 .meter{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
@@ -142,10 +142,10 @@ html.still *,html.still *:before{animation:none!important;transition:none!import
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
-const CATS = {anime:"Anime", drama:"Dramas", book:"Books", manga:"Manga & manhwa"};
-const STATUS = {planned:"Planned", current:"In progress", done:"Completed", paused:"Paused", dropped:"Dropped"};
-const statusLabel = (s, c) => s === "current" ? (c === "anime" || c === "drama" ? "Watching" : "Reading") : STATUS[s] || "Planned";
-const UNIT = {anime:"episode", drama:"episode", book:"page", manga:"chapter"};
+const CATS = {anime:"Anime", drama:"Dramas", book:"Books", manga:"Manga & manhwa", movie:"Movies", series:"International series"};
+const STATUS = {planned:"Planned", current:"In progress", done:"Completed", paused:"Paused", dropped:"Dropped", uptodate:"Up to date", unset:"Not set"};
+const statusLabel = (s, c) => s === "current" ? (["anime","drama","movie","series"].includes(c) ? "Watching" : "Reading") : STATUS[s] || "Planned";
+const UNIT = {anime:"episode", drama:"episode", book:"page", manga:"chapter", movie:"part", series:"episode"};
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const https = u => typeof u === "string" && /^https?:\/\//i.test(u) ? u.replace(/^http:/i, "https:") : "";
 const plain = h => {
@@ -313,7 +313,7 @@ async function googleBooks(q) {
     genres: v.categories || [], characters: [], extra: v.pageCount ? [v.pageCount + " pages"] : []}));
 }
 
-const sourcesFor = cat => cat === "drama" ? [["TVmaze", tvmaze]]
+const sourcesFor = cat => cat === "movie" ? [] : cat === "drama" || cat === "series" ? [["TVmaze", tvmaze]]
   : cat === "book" ? [["Open Library", openLibrary], ...(getKey() ? [["Google Books", googleBooks]] : [])]
   : [["AniList", anilist], ["Kitsu", kitsu]];
 
@@ -343,7 +343,7 @@ const coverHTML = r => `<div class="cover ${esc(r.category)}"><span>${esc(r.titl
 document.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.remove(); }, true);
 const titleURL = id => "#/title/" + encodeURIComponent(id);
 const card = e => `<a class="book-card" href="${esc(titleURL(e.id))}">${coverHTML(e)}<b>${esc(e.title)}</b>
-  <span class="muted">${esc(statusLabel(e.status, e.category))}${e.rating != null ? ` · ★ ${esc(e.rating)}` : ""}</span></a>`;
+  <span class="muted">${arr(e.children).length ? e.children.length + (e.category === "book" ? " books · " : e.category === "manga" ? " volumes · " : " seasons · ") : ""}${esc(statusLabel(e.status, e.category))}${e.rating != null ? ` · ★ ${esc(e.rating)}` : ""}</span></a>`;
 const shelf = (title, list, link = "") => list.length ? `<div class="block"><div class="bar"><h2>${esc(title)}</h2>${link}</div>
   <div class="shelf">${list.map(card).join("")}</div></div>` : "";
 const empty = (m, link = "") => `<div class="empty">${esc(m)}${link ? `<br><br>${link}` : ""}</div>`;
@@ -456,6 +456,7 @@ function statsPage() {
       ["Finished in " + y, done.filter(e => String(e.finish || "").startsWith(y)).length],
       ["Average rating", rated.length ? (rated.reduce((a, e) => a + e.rating, 0) / rated.length).toFixed(1) : "–"]]
       .map(([k, v]) => `<div class="panel"><strong>${v}</strong><span class="muted">${k}</span></div>`).join("")}</div>
+    <div class="stats" style="margin-top:12px">${libraryStats().map(([k, v]) => `<div class="panel"><strong>${v}</strong><span class="muted">${k}</span></div>`).join("")}</div>
     <div class="cols">${panel("By category", chart(Object.entries(CATS).map(([k, v]) => [v, library.filter(e => e.category === k).length])))}
     ${panel("By status", chart(Object.entries(STATUS).map(([k, v]) => [v, library.filter(e => e.status === k).length])))}
     ${panel("Completed by finish date", chart(months))}
@@ -494,6 +495,7 @@ function titlePage(id) {
         <label>Finished<input name="finish" type="date" value="${esc(e.finish || "")}"></label>
       </div>
       <label>Progress (${unit})<input name="progress" type="number" min="0" step="1" inputmode="numeric" value="${esc(e.progress || "")}"></label>
+      ${historyHTML(e)}
       <label>Favourite characters<input name="favourites" value="${esc(e.favourites || "")}" placeholder="Separate with commas"></label>
       <div class="row" style="margin-top:6px">${chars.slice(0, 15).map(c => `<button type="button" class="tag" data-char="${esc(c)}">+ ${esc(c)}</button>`).join("")}</div>
       <label>Tags<input name="tags" value="${esc(arr(e.tags).join(", "))}" placeholder="cosy, made me cry, reread"></label>
@@ -550,6 +552,7 @@ function settingsPage() {
     <h3 style="margin-top:20px">Show on home</h3>${tick("continuing", "Watching & reading")}${tick("favourites", "Featured favourites")}
     ${tick("recent", "Recently added")}${tick("shelves", "Category shelves")}${tick("collections", "Collections")}</div>
   <div>
+  <div class="panel" style="margin-bottom:18px"><h2>Import Studio</h2><p class="muted">Turn your written lists into library entries.</p><a class="btn primary" href="#/import">Open Import Studio</a></div>
   <div class="panel"><h2>Backup</h2><p class="muted">Everything lives only in this browser. Clearing site data deletes it, so export now and then. Your Google key is never included.</p>
     <button type="button" class="primary" data-act="export">Export backup</button>
     <label>Import a backup<input type="file" data-act="import" accept=".json,application/json"></label>
@@ -616,6 +619,423 @@ async function importBackup(input) {
   finally { input.value = ""; }
 }
 
+/* ---------- Import Studio: local list-to-log, no AI or account needed ---------- */
+const st = {raw:"", items:[], ov:{}, rules:{order:"dmy", cat:"", lone:"", abbr:{}}, chat:[], matches:{}, last:null};
+const MON = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+const DATE = `(?:\\b\\d{4}-\\d{1,2}-\\d{1,2}\\b|\\b\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}\\b|\\b\\d{1,2}(?:st|nd|rd|th)?\\s+${MON},?\\s+\\d{4}\\b|\\b${MON}\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}\\b)`;
+const dates = s => [...s.matchAll(new RegExp(DATE, "gi"))];
+function readDate(s) {
+  let y, m, d, x;
+  if ((x = s.match(/^(\d{4})-(\d+)-(\d+)$/))) [, y, m, d] = x;
+  else if ((x = s.match(/^(\d+)[./-](\d+)[./-](\d+)$/))) {
+    const a = +x[1], b = +x[2]; y = x[3];
+    if (y.length !== 4) return {bad:`“${s}” needs a four-digit year`};
+    const order = st.rules.order || (a > 12 ? "dmy" : b > 12 ? "mdy" : a === b ? "dmy" : "");
+    if (!order) return {bad:`“${s}” could be day-first or month-first. Tell me DD.MM or MM.DD`};
+    [d, m] = order === "dmy" ? [a, b] : [b, a];
+  } else {
+    y = s.match(/\d{4}$/)[0]; d = s.match(/\d{1,2}/)[0];
+    m = "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(s.match(/[a-z]{3}/i)[0].toLowerCase()) / 3 + 1;
+  }
+  const t = new Date(Date.UTC(+y, m - 1, +d));
+  if (t.getUTCMonth() !== m - 1 || t.getUTCDate() !== +d) return {bad:`“${s}” is not a real date`};
+  return {v:t.toISOString().slice(0, 10)};
+}
+const catOf = s => /manhwa|manhua|manga|webtoon/i.test(s) ? "manga" : /anime/i.test(s) ? "anime" : /drama/i.test(s) ? "drama" : /\b(movies?|films?)\b/i.test(s) ? "movie" : /international|english|\btv\b/i.test(s) ? "series" : /\b(books?|novels?)\b/i.test(s) ? "book" : "";
+const statusOf = s => /\bdropped\b/i.test(s) ? "dropped" : /\b(paused|on[ -]hold)\b/i.test(s) ? "paused" : /\b(plan(ned)? to|planned|to (read|watch))\b/i.test(s) ? "planned"
+  : /\b(watching|reading|ongoing|in progress)\b/i.test(s) ? "current" : /\b(completed|finished)\b/i.test(s) ? "done" : "";
+const HEAD = /^[#=*\s-]*(?:my\s+)?((?:asian\s+|k-?|c-?|j-?)?dramas?|anime|manga(?:\s*(?:\/|&|and)\s*manhwa)?|manhwa|manhua|books?|novels?|movies?|films?|(?:english|international|tv)(?:\s*\/\s*international)?\s+series)(?:\s+list)?\s*[:=*-]*$/i;
+
+function splitList(text) {
+  const out = []; let header = "";
+  for (const line of text.split(/\r?\n/)) {
+    const t = line.trim(); if (!t) continue;
+    const h = t.match(HEAD); if (h) { header = catOf(h[1]); continue; }
+    const n = t.match(/^(\d+)\s*[.)\]:]\s+/), body = t.slice(n ? n[0].length : 0).replace(/^[-•*]\s+/, ""), p = out.at(-1), force = st.force?.[t];
+    if (p && /^(notes?|rating|tags?|started|finished|alt|original title)\b/i.test(body)) { const to = p.kids.at(-1) || p; to.body += " ; " + body; to.raw += " ; " + t; continue; }
+    const child = p && force !== "own" && (force === "child" || /^(season\s*\d|s\d+\b|book\s*\d)/i.test(body) || (!n && /^\s+/.test(line)));
+    if (child) { p.kids.push({raw:t, body, header, kids:[]}); continue; }
+    const ask = !force && !n && p && p.number != null && !dates(p.body).length;
+    out.push({raw:t, body, number:n ? +n[1] : null, header, kids:[], ask:ask ? p.body : ""});
+  }
+  return out;
+}
+
+const TOKEN = () => new RegExp(`(?<![\\d./])(?:\\d{4}-\\d\\d?-\\d\\d?|\\d\\d?-\\d\\d?-\\d{4}|\\d\\d?[./]\\d\\d?(?:[./](?:\\d{4}|\\d\\d))?(?!\\d)|\\d\\d?(?:st|nd|rd|th)?\\s+${MON},?\\s+\\d{4})|\\b${MON}\\s+\\d\\d?(?:st|nd|rd|th)?,?\\s+\\d{4}`, "gi");
+function readSeg(text, who, flags) {
+  const z = {start:"", finish:"", progress:0, note:"", notes:"", rating:null, dateText:""};
+  const take = (re, fn) => { text = text.replace(re, (...m) => { fn(...m); return " "; }); };
+  take(/\bnotes?\s*:\s*([^|;]+)/gi, (_, v) => z.notes = v.trim());
+  take(/(?:\b(?:rating|rated)\s*:?\s*|★\s*)(\d+(?:\.\d+)?)(?:\s*\/\s*10\b)?|(?<![\d./])(\d+(?:\.\d+)?)\s*\/\s*10(?![\d./])/gi, (_, a, b) => { const r = +(a || b); if (r <= 10) z.rating = r; });
+  take(/\b(?:episodes?|eps?|chapters?|chs?|page)\b\.?\s*#?(\d+)/gi, (_, v) => z.progress = +v);
+  const found = [...text.matchAll(TOKEN())], flag = m => flags.push(who + m);
+  const ds = found.slice(0, 2).map(m => {
+    const x = m[0].match(/^(\d+)[./](\d+)(?:[./](\d+))?$/);
+    if (!x) { const r = readDate(m[0]); return r.v ? {v:r.v, y:r.v.slice(0, 4), md:r.v.slice(5)} : (flag(r.bad), {}); }
+    const [d, mo] = st.rules.order === "mdy" ? [+x[2], +x[1]] : [+x[1], +x[2]], t = new Date(Date.UTC(2000, mo - 1, d));
+    if (t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return flag(`${m[0]} is not a real date`), {};
+    return {y:x[3] ? (x[3].length === 2 ? "20" + x[3] : x[3]) : "", md:t.toISOString().slice(5, 10), text:m[0]};
+  });
+  const full = d => {
+    if (!d?.y) return "";
+    if (d.v) return d.v;
+    const v = `${d.y}-${d.md}`;
+    if (new Date(v + "T00:00:00Z").toISOString().slice(0, 10) === v) return v;
+    flag(`${d.text} is not a real date in ${d.y}`); return "";
+  };
+  if (found.length) z.dateText = text.slice(found[0].index).replace(/\).*$/, "").trim();
+  let open = false;
+  if (ds.length === 2) {
+    const [a, b] = ds;
+    if (!a.y !== !b.y) {
+      if (a.md && b.md && a.md <= b.md) { a.y = b.y = a.y || b.y; flag("year shared between both ends of the range"); }
+      else flag("the range may cross a new year, so the missing year was not filled in");
+    } else if (!a.y) flag("no year given, so dates were not stored");
+    z.start = full(a); z.finish = full(b);
+  } else if (ds.length === 1) {
+    const m = found[0], before = text.slice(0, m.index), v = full(ds[0]);
+    open = /^\s*[–—-]\s*(?:\)|$|present|now|ongoing)/i.test(text.slice(m.index + m[0].length));
+    const key = open || /(start|began|from)\W*(on\W*)?$/i.test(before) ? "start" : /(finish|complet|end)\w*\W*(on\W*)?$/i.test(before) ? "finish" : st.rules.lone;
+    if (!ds[0].y) flag(`“${z.dateText}” has no year, so no date was stored`);
+    else if (key) z[key] = v;
+    else { z.note = v; flag(`${v} could be the start or finish date`); }
+    if (open) flag("unfinished range, no finish date");
+  }
+  if (found.length > 2) flag("more than two dates, check the original text");
+  z.status = statusOf(text);
+  if (!z.status) {
+    z.status = ds.length === 2 ? "done" : open ? "current" : "unset";
+    if (z.status !== "unset") flag(`status assumed: ${z.status === "done" ? "completed" : "in progress"}`);
+  }
+  return z;
+}
+
+function parseEntry(o, i) {
+  let s = o.body;
+  const abbr = t => Object.entries(st.rules.abbr).reduce((a, [k, v]) => a.replace(new RegExp(`(?<!\\w)${k.replace(/[+]/g, "\\+")}(?!\\w)`, "g"), () => v), t);
+  s = abbr(s);
+  const it = {i, number:o.number, tags:[], alt:[], notes:"", unc:"", seasons:[], flags:[], ask:o.ask, line:o.raw, raw:[o.raw, ...o.kids.map(k => k.raw)].join("\n")};
+  const take = (re, fn) => { s = s.replace(re, (...m) => { fn(...m); return " "; }); };
+  take(/\(\s*(\d{1,3})\s*\)/g, m => it.unc = m);
+  take(/\btags?\s*:\s*([^|;]+)/gi, (_, v) => it.tags.push(...v.split(",").map(x => x.trim().replace(/^#/, ""))));
+  take(/(?<!\w)#([\p{L}_][\p{L}\p{N}_-]*)/gu, (_, v) => it.tags.push(v));
+  take(/(?:\(\s*(?:aka|original(?: title)?|alt(?: title)?)\s*:?\s*([^)]+)\)|\b(?:aka|original title|alt(?:ernative)? title)\s*:?\s+([^|;(]+))/gi, (_, a, b) => it.alt.push((a || b).trim()));
+  let cat = "";
+  take(/[\[(]\s*(anime|(?:k-?|c-?|j-?)?drama|manga|manhwa|manhua|webtoon|book|novel|movie|film)\s*[\])]/gi, (_, v) => cat = catOf(v));
+  it.category = cat || st.rules.cat || o.header || (/\bBook\s*\d/i.test(s) ? "book" : "");
+  const marks = [...s.matchAll(/\b(?:S\s?\d{1,2}|Season\s*\d{1,2}|Book\s*\d{1,2})\b/gi)];
+  const cut = [marks[0]?.index, s.search(TOKEN()), s.search(/\s[—–-]\s|[|;\[]|\((?=\s*(?:\d|finished|started|completed))|\b(?:rating|rated|notes?\s*:|finished\s+(?:on\s+)?\d|started\s+(?:on\s+)?\d|(?:episode|chapter|page|ep|ch)\.?\s*\d)/i)].filter(x => x != null && x >= 0);
+  const head = cut.length ? s.slice(0, Math.min(...cut)) : s;
+  it.title = head.replace(/\s+/g, " ").replace(/[\s(,:—–-]+$/, "").trim();
+  const tail = s.slice(head.length);
+  marks.forEach((m, k) => it.seasons.push({label:m[0], title:"", ...readSeg(s.slice(m.index + m[0].length, marks[k + 1]?.index), m[0] + ": ", it.flags)}));
+  for (const k of o.kids) {
+    const body = abbr(k.body), lab = body.match(/^(?:S\s?\d{1,2}|Season\s*\d{1,2}|Book\s*\d{1,2})\b/i)?.[0] || "", rest = body.slice(lab.length);
+    let at = [rest.search(TOKEN()), rest.search(/\(\s*\d|\s[—–]\s|[|;]|\b(?:rating|rated|notes?\s*:|finished|started)\b/i)].filter(x => x >= 0);
+    at = at.length ? Math.min(...at) : rest.length;
+    const title = rest.slice(0, at).replace(/^[\s:—–-]+|[\s(,:—–-]+$/g, "");
+    it.seasons.push({label:lab, title, ...readSeg(rest.slice(at), (lab || title) + ": ", it.flags)});
+    if (!it.category && /^book/i.test(lab)) it.category = "book";
+  }
+  const own = readSeg(marks.length ? head.slice(head.length) : tail, "", it.flags);
+  Object.assign(it, {rating:own.rating, notes:own.notes, start:own.start, finish:own.finish, progress:own.progress, note:own.note, dateText:own.dateText,
+    status:it.seasons.length ? statusOf(tail.slice(0, marks.length ? marks[0].index - head.length : undefined)) || "unset" : own.status});
+  return it;
+}
+
+const norm = t => String(t).toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]/gu, "");
+function build() {
+  st.items = splitList(st.raw).map((o, i) => {
+    const it = parseEntry(o, i), ov = st.ov[i] || {};
+    for (const [k, v] of Object.entries(ov)) if (k !== "s") it[k] = v;
+    for (const [k, v] of Object.entries(ov.s || {})) if (it.seasons[k]) Object.assign(it.seasons[k], v);
+    return it;
+  });
+  const seen = new Set();
+  for (const it of st.items) {
+    const key = it.category + norm(it.title);
+    it.dupe = library.some(e => e.category === it.category && [e.title, ...arr(e.alt)].some(t => norm(t) === norm(it.title))) ? "Already in your library" : seen.has(key) ? "Repeated in this list" : "";
+    seen.add(key);
+    it.skip = st.ov[it.i]?.skip ?? !!it.dupe;
+  }
+}
+const set = (i, k, v) => (st.ov[i] ||= {})[k] = v;
+
+function command(msg) {
+  const say = [];
+  for (const line of msg.split(/\n|(?<=\.)\s+(?=(?:Also|Entry|The|Each|Keep|These|This)\b)/).map(x => x.trim()).filter(Boolean)) {
+    const ref = line.match(/(?:\bentry|\bnumber|\bno\.|\brow|#)\s*(\d+)/i) || line.match(/^(?:rename|remove|skip|include)\s+(\d+)/i);
+    let hits = [], x;
+    if ((x = line.match(/row\s*(\d+) (belongs to|is part of|is separate)/i)) && st.items[x[1] - 1]) {
+      const a = x[1] - 1, child = !/separate/i.test(x[2]);
+      (st.force ||= {})[st.items[a].line] = child ? "child" : "own";
+      if (child) st.ov = Object.fromEntries(Object.entries(st.ov).filter(([k]) => +k !== a).map(([k, v]) => [k > a ? k - 1 : k, v]));
+      st.matches = {}; build(); say.push(child ? "Attached to the series above it." : "Kept as its own title."); continue;
+    }
+    if (ref) {
+      hits = /row/i.test(ref[0]) ? [] : st.items.filter(t => t.number === +ref[1]);
+      if (!hits.length && st.items[ref[1] - 1]) hits = [st.items[ref[1] - 1]];
+      if (hits.length !== 1) { say.push(hits.length ? `More than one entry is numbered ${ref[1]}. Use “row N” instead.` : `I can't find entry ${ref[1]}.`); continue; }
+      st.last = hits[0].i;
+    }
+    const i = ref ? hits[0].i : /\b(it|that one|the date beside it)\b/i.test(line) ? st.last : null;
+    if ((x = line.match(/^["“']?([\w+]{1,8})["”']?\s+(?:means|=|stands for)\s+["“']?(.+?)["”']?\.?$/i)) && !/^(it|this)$/i.test(x[1])) {
+      st.rules.abbr[x[1]] = x[2]; say.push(`I'll read “${x[1]}” as “${x[2]}”.`); continue;
+    }
+    if (/DD\W?MM|day[- ]first/i.test(line)) { st.rules.order = "dmy"; say.push("Dates are day first."); continue; }
+    if (/MM\W?DD|month[- ]first/i.test(line)) { st.rules.order = "mdy"; say.push("Dates are month first."); continue; }
+    if (i != null) {
+      const it = st.items[i];
+      if ((x = line.match(/(?:title (?:is|should be|to)|rename.*? to)\s*:?\s+["“]?(.+?)["”]?\.?$/i))) { set(i, "title", x[1]); say.push("Title corrected."); }
+      else if (/\b(remove|skip|don't import)\b/i.test(line)) { set(i, "skip", true); say.push(`Skipping “${it.title}”.`); }
+      else if (/\binclude\b/i.test(line)) { set(i, "skip", false); say.push("Included."); }
+      else if ((x = line.match(/(?:notes?)\s*:\s*(.+)$/i))) { set(i, "notes", x[1]); say.push("Note saved to the preview."); }
+      else if ((x = line.match(/tags?\s*:\s*(.+)$/i))) { set(i, "tags", x[1].split(",").map(t => t.trim())); say.push("Tags set."); }
+      else if ((x = line.match(/(?:aka|original title|alternative title)\s*(?:is|:)?\s+(.+?)\.?$/i))) { set(i, "alt", [...it.alt, x[1]]); say.push("Alternative title added."); }
+      else {
+        const done = [], d = dates(line)[0], c = catOf(line.replace(/\bnot an? [\w-]+/gi, ""));
+        const kind = /start|began/i.test(line) ? "start" : /finish|complet|end/i.test(line) ? "finish" : "";
+        if (c) { set(i, "category", c); done.push(CATS[c]); }
+        if ((x = line.match(/(?:rating|rated|score)\D{0,6}(\d+(?:\.\d+)?)/i)) && +x[1] <= 10) { set(i, "rating", +x[1]); done.push("rating " + x[1]); }
+        if ((x = line.match(/(?:progress|episode|chapter|page)\s*(?:is|to|:)?\s*(\d+)/i))) { set(i, "progress", +x[1]); done.push("progress " + x[1]); }
+        if (kind) {
+          const r = d ? readDate(d[0]) : null, sn = line.match(/\b(?:season|s|book)\s*(\d+)/i);
+          let z = sn ? it.seasons.findIndex(q => q.label.replace(/\D/g, "") === sn[1]) : -1;
+          if (sn && z < 0 && it.seasons[sn[1] - 1]) z = sn[1] - 1;
+          const v = r?.v || (!d && (kind === "finish" ? it.seasons[0]?.note || it.start : it.seasons[0]?.note || it.finish));
+          if (r?.bad) done.push(r.bad);
+          else if (!v || (sn && z < 0)) done.push("I couldn't find that date or season");
+          else {
+            if (z >= 0) ((st.ov[i] ||= {}).s ||= {})[z] = {...st.ov[i].s[z], [kind]:v};
+            else { set(i, kind, v); if (!d) set(i, kind === "finish" ? "start" : "finish", ""); }
+            done.push(`${kind} date ${v}`);
+          }
+        }
+        const stat = !kind && statusOf(line);
+        if (stat) { set(i, "status", stat); done.push(STATUS[stat]); }
+        say.push(done.length ? `“${it.title}”: ${done.join(", ")}.` : "I didn't understand that correction.");
+      }
+    } else if (/completion date|finish(ed)? date|date.*(finished|completed)/i.test(line)) { st.rules.lone = "finish"; say.push("A single date is a finish date."); }
+    else if (/start(ing)? date|date.*started/i.test(line)) { st.rules.lone = "start"; say.push("A single date is a start date."); }
+    else if (/(list|these|all|everything|they)\b/i.test(line) && catOf(line)) { st.rules.cat = catOf(line); say.push(`Entries without their own category are ${CATS[st.rules.cat]}.`); }
+    else if ((x = line.match(/sort.*\b(title|category|number)/i))) { st.sort = x[1].toLowerCase(); say.push(`Preview sorted by ${st.sort}.`); }
+    else if (/\b(show|preview|understood)\b/i.test(line)) say.push(`I found ${st.items.length} record(s). See the preview below.`);
+    else if (/season|serial|original (number|order)|date range/i.test(line)) say.push("That's how I already read it: seasons stay inside one title, ranges are start to finish, and numbers are kept.");
+    else say.push(`I didn't understand “${line}”. Try “entry 2 is a book” or “dates are DD.MM.YYYY”.`);
+    build();
+  }
+  st.chat.push(["You", msg], ["Studio", say.join(" ")]);
+}
+
+function previewHTML() {
+  if (!st.items.length) return "";
+  const list = [...st.items].sort((a, b) => st.sort === "title" ? a.title.localeCompare(b.title) : st.sort === "number" ? (a.number ?? 1e9) - (b.number ?? 1e9) : a.i - b.i);
+  const go = st.items.filter(t => !t.skip), kidCount = l => l.reduce((a, t) => a + t.seasons.length, 0);
+  const count = `${go.length} parent title(s) and ${kidCount(go)} season/book record(s)`;
+  const f = (label, attrs, v, type) => `<label>${label}<input ${attrs} type="${type}" step="any" value="${esc(v ?? "")}"></label>`;
+  const sel = (label, attrs, obj, v) => `<label>${label}<select ${attrs}>${options(obj, v)}</select></label>`;
+  return `<div class="block"><h2>${st.items.length} parent title(s), ${kidCount(st.items)} season/book record(s)</h2><p class="muted">Selected: ${count}.</p>
+    <button type="button" data-im="match">Find catalogue matches</button>${list.map(it => {
+    const p = k => `data-im="${k}" data-i="${it.i}"`, m = st.matches[it.i];
+    return `<div class="panel block"><h3>Parent: ${esc(it.title)}</h3><label class="check"><input type="checkbox" ${p("keep")} ${it.skip ? "" : "checked"}>Import${it.number != null ? ` (your no. ${it.number})` : ""}</label>
+      ${it.dupe ? `<div class="notice bad">${it.dupe}. ${it.seasons.length ? "Tick to add only new seasons to it." : "Tick only for a second copy."}</div>` : ""}
+      ${it.ask ? `<div class="notice bad">Is this part of “${esc(it.ask)}”? Say “row ${it.i + 1} belongs to row ${it.i}” or “row ${it.i + 1} is separate”.</div>` : ""}
+      ${f("Title", p("title"), it.title, "text")}<div class="two">${sel("Category", p("category"), {"":"Choose one", ...CATS}, it.category)}${sel("My status (series)", p("status"), STATUS, it.status)}
+      ${it.seasons.length ? "" : f("Started", p("start"), it.start, "date") + f("Finished", p("finish"), it.finish, "date") + f("Progress", p("progress"), it.progress, "number")}${f("Series rating (optional)", p("rating"), it.rating, "number")}</div>
+      ${it.unc ? `<p class="muted">Unclassified note: ${esc(it.unc)}</p>` : ""}
+      ${it.seasons.map((z, k) => { const a = key => `data-ss="${key}" data-i="${it.i}" data-n="${k}"`; return `<div class="entry"><b>${esc([z.label, z.title].filter(Boolean).join(": "))}</b> <span class="muted">${esc(z.dateText)}</span>
+        ${f("Label", a("label"), z.label, "text")}${f("Official title", a("title"), z.title, "text")}<div class="two">${sel("Status", a("status"), STATUS, z.status)}${f("Rating", a("rating"), z.rating, "number")}
+        ${f("Started", a("start"), z.start, "date")}${f("Finished", a("finish"), z.finish, "date")}${f("Episodes watched", a("progress"), z.progress, "number")}${f("Notes", a("notes"), z.notes, "text")}</div></div>`; }).join("")}
+      ${it.flags.length ? `<div class="notice">${it.flags.map(esc).join("<br>")}</div>` : ""}<p class="muted" style="white-space:pre-wrap">${esc(it.raw)}</p>
+      ${m ? `<label>Catalogue match<select ${p("pick")}><option value="">${m.list.length ? "None, keep my entry" : esc(m.error || "No matches found")}</option>${m.list.map((r, k) => `<option value="${k}" ${m.pick === k ? "selected" : ""}>${esc(r.title)} (${esc([r.year, r.source].filter(Boolean).join(", "))})</option>`).join("")}</select></label>` : ""}</div>`;
+  }).join("")}<div class="savebar panel"><button type="button" class="primary" data-im="save">Import ${count}</button></div></div>`;
+}
+const historyHTML = e => e.import ? `${e.unclassified ? `<p class="muted">Unclassified note: ${esc(e.unclassified)}</p>` : ""}<details><summary>Original list text</summary><p class="muted" style="white-space:pre-wrap">${esc(e.import.raw)}</p></details>` : "";
+
+function importPage() {
+  if (st.items.length) build();
+  if (!st.type) return `<h1>What kind of list are you importing?</h1><div class="row">${Object.entries({...CATS, mixed:"Mixed media"}).map(([k, v]) => `<button type="button" data-up="type" data-t="${k}">${esc(v)}</button>`).join("")}</div>
+    ${meta.lastImport ? '<p><button type="button" class="ghost" data-up="undo">Undo last import</button></p>' : ""}`;
+  return `<h1>Import Studio</h1><p class="muted">Paste a list, explain it, check the preview, then import. It all runs in this browser.</p>
+    <div class="panel"><label style="margin:0">Your list<textarea data-im="raw" rows="8" placeholder="1. Solo Leveling — S1 (12.01.2025–25.01.2025)">${esc(st.raw)}</textarea></label>
+    <button type="button" class="primary" data-im="read" style="margin-top:10px">Read list</button></div>
+    <div class="panel block">${st.chat.map(([who, t]) => `<div class="notice"><b>${who}:</b> ${esc(t)}</div>`).join("") || '<p class="muted">Examples: “The dates are DD.MM.YYYY.” “This list is anime.” “A single date is the completion date.” “Entry 12 is a book.” “DR means dropped.”</p>'}
+    <div class="row nowrap"><input id="imsay" placeholder="Explain or correct…" aria-label="Message to Import Studio"><button type="button" data-im="say">Send</button></div></div>
+    <div>${previewHTML()}</div>`;
+}
+const redraw = () => { const y = scrollY; $("#page").innerHTML = importPage(); scrollTo(0, y); };
+
+async function findMatches(button) {
+  button.disabled = true;
+  const raw = st.raw;
+  for (const it of st.items.filter(t => !t.skip && t.category && !st.matches[t.i])) {
+    button.textContent = `Searching row ${it.i + 1}…`;
+    let list = [], error = "";
+    for (const [, fn] of sourcesFor(it.category)) {
+      try { list = (await fn(it.title, it.category)).slice(0, 5); if (list.length) break; } catch (e) { error = "Search failed: " + e.message; }
+    }
+    if (raw !== st.raw || route().name !== "import") return;
+    st.matches[it.i] = {list, error, title:it.title, category:it.category};
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  redraw();
+}
+
+function saveImport() {
+  if (!ready()) return alert("Finish the library upgrade first.");
+  build();
+  const go = st.items.filter(t => !t.skip);
+  if (!go.length) return toast("Nothing is selected");
+  const bad = go.find(t => !t.title || !t.category || (t.start && t.finish && t.finish < t.start) || (t.rating != null && !(t.rating >= 0 && t.rating <= 10)));
+  if (go.some(t => t.ask)) return alert("Answer the “Is this part of” questions first.");
+  if (go.some(t => t.seasons.some(z => (z.start && z.finish && z.finish < z.start) || (z.rating != null && !(z.rating >= 0 && z.rating <= 10))))) return alert("Check the seasons: a finish date is before its start, or a rating is outside 0 to 10.");
+  if (bad) return alert(`Row ${bad.i + 1} needs a title, a category, a finish date that is not before the start, and a rating from 0 to 10.`);
+  if (!confirm(`Import ${go.length} parent title(s) and ${go.reduce((a, t) => a + t.seasons.length, 0)} season/book record(s)? Existing titles will not be changed.`)) return;
+  const now = Date.now(), used = new Set(library.map(e => e.id));
+  let next = [...library]; const ids = {}, kidsAdded = {}, held = [], recs = [];
+  go.forEach((it, k) => {
+    const kids = it.seasons.filter(z => z.label || z.title).map(z => mkKid(z, it.category)), key = c => norm(c.title || c.label);
+    const old = kids.length && next.find(e => e.category === it.category && [e.title, ...arr(e.alt)].some(t => norm(t) === norm(it.title)));
+    if (old) {
+      const fresh = kids.filter(c => { const hit = arr(old.children).find(o => key(o) === key(c) || (c.label && norm(o.label) === norm(c.label))); if (hit) held.push(`${it.title} ${c.label || c.title}`); return !hit; });
+      fresh.forEach(c => kidsAdded[c.id] = JSON.stringify(c));
+      next = next.map(e => e.id === old.id ? {...e, children:[...arr(e.children), ...fresh]} : e);
+      return;
+    }
+    const m = st.matches[it.i], hit = m && m.title === it.title && m.category === it.category ? m.list[m.pick] : null;
+    const base = hit || {category:it.category, source:"Added by you", url:"", title:it.title, alt:[], synopsis:"", cover:"", creators:[], genres:[], characters:[], extra:[], year:null};
+    const id = hit && !next.some(e => e.id === hit.id) ? hit.id : "manual:" + newId();
+    const rec = {...base, id, category:it.category, title:it.title, alt:uniq([...arr(base.alt), ...it.alt, hit?.title]).filter(t => t !== it.title),
+      status:it.status, rating:it.rating, start:it.start, finish:it.finish, progress:it.progress, notes:it.notes, tags:uniq(it.tags), favourites:"", journal:[], collections:[],
+      ...(kids.length || hasKids(it.category) ? {children:kids, release:"unknown"} : {}), unclassified:it.unc, import:{number:it.number, order:it.i, raw:it.raw, seasons:it.seasons}, added:now - k, updated:now - k};
+    ids[id] = rec.updated; next.push(rec); recs.push(rec);
+  });
+  if (!commit(next, {...meta, schema:3, lastImport:{ids, kids:kidsAdded}})) return;
+  if (held.length) alert("Already recorded, left unchanged: " + held.join(", "));
+  Object.assign(st, {raw:"", items:[], ov:{}, chat:[], matches:{}, last:null, sort:"", rules:{order:"dmy", cat:"", lone:"", abbr:{}}, type:"", force:{}});
+  redraw(); toast(`Imported ${recs.length} new title(s)`);
+}
+
+$("#page").addEventListener("input", e => { if (e.target.dataset.im === "raw") st.raw = e.target.value, st.ov = {}, st.matches = {}, st.items = [], st.last = null; });
+$("#page").addEventListener("change", e => {
+  const {im, i} = e.target.dataset, v = e.target.value;
+  if (!im || i == null) return;
+  if (im === "keep") set(i, "skip", !e.target.checked);
+  else if (im === "pick") st.matches[i].pick = v === "" ? undefined : +v;
+  else set(i, im, im === "rating" ? (v === "" ? null : +v) : im === "progress" ? Math.max(0, +v || 0) : v.trim());
+  redraw();
+});
+$("#page").addEventListener("click", e => {
+  const b = e.target.closest("button[data-im]"); if (!b) return;
+  const act = b.dataset.im;
+  if (act === "read") { build(); if (!st.items.length) return toast("Paste a list first"); redraw(); }
+  if (act === "say") { const v = $("#imsay").value.trim(); if (v) { build(); command(v); redraw(); } }
+  if (act === "match") findMatches(b);
+  if (act === "save") saveImport();
+});
+$("#page").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "imsay") e.target.nextElementSibling.click(); });
+addEventListener("beforeunload", e => { if (st.raw.trim()) e.preventDefault(); });
+
+/* ---------- v3: children, franchises, safe migration ---------- */
+const ready = () => meta.schema === 3 || !library.length;
+const kidType = c => c === "book" ? "book" : c === "manga" ? "volume" : "season";
+const hasKids = c => ["anime","drama","series"].includes(c);
+function migrated(list) {
+  return list.map(e => {
+    if (e.children) return e;
+    const old = arr(e.import?.seasons).filter(z => z.label);
+    if (!old.length && !hasKids(e.category)) return e;
+    return {...e, children:old.map(z => mkKid(z, e.category))};
+  });
+}
+const mkKid = (z, cat) => ({id:newId(), type:kidType(cat), label:z.label || "", title:z.title || "", status:z.status || (z.start && z.finish ? "done" : z.start ? "current" : "unset"),
+  start:z.start || "", finish:z.finish || "", progress:z.progress || 0, total:0, rating:z.rating ?? null, dateText:z.dateText || "", notes:[z.notes, z.note && "Unassigned date: " + z.note].filter(Boolean).join("\n")});
+let backupText = "";
+const migrateHTML = () => `<div class="panel" style="margin-bottom:18px"><h2>Upgrade your library</h2><p>Seasons and imports unlock after a verified backup. Your existing fields are not changed.</p>
+  <button type="button" data-up="backup">1. Download backup</button><label>2. Select the file you just downloaded<input type="file" data-up="verify" accept=".json"></label></div>`;
+async function verifyAndMigrate(input) {
+  const text = await input.files[0]?.text();
+  if (!backupText || text !== backupText) return alert("That is not the backup just downloaded. Nothing was changed.");
+  try { localStorage.setItem(KEY + ".premigrate3", text); } catch (e) { return alert("No room for a safety copy. Nothing was changed."); }
+  const next = migrated(library);
+  const intact = next.length === library.length && library.every((e, i) => Object.keys(e).every(k => JSON.stringify(e[k]) === JSON.stringify(next[i][k])));
+  if (!intact) return alert("Check failed. Nothing was changed.");
+  if (commit(next, {...meta, schema:3})) { render(); toast("Upgrade complete"); }
+}
+const field = (k, t, v, type = "text") => `<label>${t}<input data-k="${k}" type="${type}" step="any" min="0" ${k === "rating" ? 'max="10"' : ""} value="${esc(v ?? "")}"></label>`;
+const kidHTML = (c, cat) => `<fieldset class="panel" data-kid="${esc(c.id)}" style="margin:10px 0"><details ${c.label || c.title ? "" : "open"}><summary>${esc([c.label, c.title].filter(Boolean).join(": ") || "New entry")} <span class="muted">${esc(statusLabel(c.status, cat))}, ${esc(c.start || "start unknown")} to ${esc(c.finish || "finish unknown")}${c.rating != null ? ", ★ " + esc(c.rating) : ""}</span></summary>${c.dateText ? `<p class="muted">As written: ${esc(c.dateText)}</p>` : ""}${field("label", "Number or label", c.label)}${field("title", "Official title", c.title)}
+  <div class="two"><label>Status<select data-k="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${k === c.status ? "selected" : ""}>${statusLabel(k, cat)}</option>`).join("")}</select></label>${field("rating", "Rating", c.rating, "number")}
+  ${field("start", "Started", c.start, "date")}${field("finish", "Finished", c.finish, "date")}${field("progress", "Progress", c.progress, "number")}${field("total", "Total", c.total, "number")}</div>
+  <label>Notes<textarea data-k="notes">${esc(c.notes || "")}</textarea></label><div class="row"><button type="button" class="small" data-up="up">Move up</button><button type="button" class="small danger" data-up="remove">Remove</button></div></details></fieldset>`;
+function extrasHTML(id) {
+  const e = library.find(x => x.id === id);
+  if (!e || !ready()) return "";
+  const kids = arr(e.children), done = kids.reduce((a, c) => a + (+c.progress || 0), 0), total = kids.reduce((a, c) => a + (+c.total || 0), 0);
+  const linked = library.filter(x => x.id !== id && arr(x.franchises).some(f => arr(e.franchises).includes(f)));
+  const word = {book:"books", manga:"volumes and arcs"}[e.category] || "seasons";
+  return `<form data-form="extras" data-id="${esc(id)}" class="block">${e.category === "movie" ? "" : `<h2>${word[0].toUpperCase() + word.slice(1)}</h2>
+    ${kids.length ? `<p class="muted">Combined progress: ${done}${total ? " of " + total : ""}. Your overall record above is kept separately.</p>` : ""}
+    <p><b>${kids.filter(c => c.status === "done").length} completed</b> of ${kids.length} recorded. My series status: ${esc(statusLabel(e.status, e.category))}.</p>
+    <label>Series release status<select name="release">${options({unknown:"Unknown", ongoing:"Ongoing", completed:"Completed"}, e.release || "unknown")}</select></label>
+    ${e.import && kids.length && (e.start || e.finish) && (!e.start || kids.some(c => c.start === e.start)) && (!e.finish || kids.some(c => c.finish === e.finish)) ? '<button type="button" class="ghost small" data-up="clear">Remove copied season dates from the series record</button>' : ""}
+    <div id="kids">${kids.map(c => kidHTML(c, e.category)).join("")}</div><button type="button" class="ghost" data-up="add">Add ${kidType(e.category)}</button>`}
+    <label>Franchises (separate with commas)<input name="franchises" value="${esc(arr(e.franchises).join(", "))}"></label>
+    ${linked.length ? `<p>Same franchise: ${linked.map(x => `<a href="${esc(titleURL(x.id))}">${esc(x.title)}</a> (${esc(CATS[x.category])})`).join(", ")}</p>` : ""}
+    <p><button class="primary">Save ${e.category === "movie" ? "franchises" : word + " and franchises"}</button></p></form>`;
+}
+function saveExtras(form) {
+  const e = library.find(x => x.id === form.dataset.id);
+  const children = [...form.querySelectorAll("[data-kid]")].map(box => {
+    const c = {...(arr(e.children).find(k => k.id === box.dataset.kid) || {id:box.dataset.kid, type:kidType(e.category)})};
+    box.querySelectorAll("[data-k]").forEach(i => { const k = i.dataset.k; c[k] = k === "rating" ? (i.value === "" ? null : +i.value) : k === "progress" || k === "total" ? +i.value || 0 : i.value; });
+    return c;
+  });
+  if (children.some(c => c.start && c.finish && c.finish < c.start)) return alert("A finish date is before its start date.");
+  if (dirtyMain && !confirm("Unsaved changes in the form above will be lost. Continue?")) return;
+  const rec = {...e, franchises:uniq(new FormData(form).get("franchises").split(",").map(x => x.trim())), updated:Date.now()};
+  if (e.category !== "movie") Object.assign(rec, {children, release:new FormData(form).get("release")});
+  if (commit(library.map(x => x.id === e.id ? rec : x))) { render(); toast("Saved"); }
+}
+let dirtyMain = false;
+function undoImport() {
+  const u = meta.lastImport; if (!u) return;
+  const edited = library.some(e => u.ids[e.id] && e.updated !== u.ids[e.id]) || library.some(e => arr(e.children).some(c => u.kids[c.id] && u.kids[c.id] !== JSON.stringify(c)));
+  if (!confirm(edited ? "You edited imported items since. Undo and lose those edits?" : "Remove what the last import added?")) return;
+  const next = library.filter(e => !u.ids[e.id]).map(e => arr(e.children).some(c => u.kids[c.id]) ? {...e, children:e.children.filter(c => !u.kids[c.id])} : e);
+  if (commit(next, {...meta, lastImport:null})) { render(); toast("Import undone"); }
+}
+function libraryStats() {
+  const kids = e => arr(e.children), series = library.filter(e => e.category !== "movie" && (e.category !== "book" || kids(e).length));
+  const seasons = library.filter(e => hasKids(e.category)).flatMap(kids);
+  const units = cats => library.filter(e => cats.includes(e.category)).reduce((a, e) => a + (kids(e).some(c => c.progress) ? kids(e).reduce((s, c) => s + (+c.progress || 0), 0) : +e.progress || 0), 0);
+  const books = library.filter(e => e.category === "book");
+  return [["Individual titles", library.reduce((a, e) => a + (e.category === "book" && kids(e).length || 1), 0)], ["Series", series.length], ["Completed series", series.filter(e => e.status === "done").length],
+    ["Seasons watched", seasons.filter(c => c.progress || c.status === "done").length], ["Completed seasons", seasons.filter(c => c.status === "done").length],
+    ["Books in series", books.flatMap(kids).length], ["Movies", library.filter(e => e.category === "movie").length], ["Episodes watched", units(["anime","drama","series"])], ["Chapters read", units(["manga"])]];
+}
+$("#page").addEventListener("click", e => {
+  const b = e.target.closest("button[data-up]"); if (!b) return;
+  const act = b.dataset.up, box = b.closest("[data-kid]");
+  if (act === "backup") { backupText = JSON.stringify({app:"the-archive", version:2, library, ...meta}, null, 2); download(backupText, `the-archive-pre-upgrade-${today()}.json`); }
+  if (act === "add") $("#kids").insertAdjacentHTML("beforeend", kidHTML({id:newId(), status:"unset"}, library.find(x => x.id === b.closest("form").dataset.id).category));
+  if (act === "up" && box.previousElementSibling) box.previousElementSibling.before(box);
+  if (act === "remove" && confirm("Remove this entry? It is permanent once you save.")) box.remove();
+  if (act === "undo") undoImport();
+  if (act === "clear" && confirm("Clear the series start, finish and progress, and set your series status to Not set? Season records stay.")) {
+    const id = b.closest("form").dataset.id;
+    if (commit(library.map(x => x.id === id ? {...x, start:"", finish:"", progress:0, status:"unset", updated:Date.now()} : x))) render();
+  }
+  if (act === "type") { st.type = b.dataset.t; st.rules.cat = st.type === "mixed" ? "" : st.type; redraw(); }
+});
+$("#page").addEventListener("change", e => { if (e.target.dataset.up === "verify") verifyAndMigrate(e.target); if (e.target.closest('[data-form="entry"]')) dirtyMain = true; });
+
+$("#page").addEventListener("change", e => {
+  const {ss, i, n} = e.target.dataset; if (!ss) return;
+  const v = e.target.value;
+  (((st.ov[i] ||= {}).s ||= {})[n] ||= {})[ss] = ss === "rating" ? (v === "" ? null : +v) : ss === "progress" ? +v || 0 : v.trim();
+  redraw();
+});
+
 /* ---------- search ---------- */
 let addCat = "anime", results = [], searchRun = 0;
 function drawAddCats() {
@@ -659,7 +1079,7 @@ $("#searchForm").onsubmit = async e => {
   }
   const msg = [...failed];
   if (results.length) msg.push(failed.length ? `Showing results from ${results[0].source} instead.` : "");
-  else msg.push(answered ? `No matches on ${answered}. Try another spelling or the romanised title.` : "No search could be completed, so there are no results to show.");
+  else msg.push(answered ? `No matches on ${answered}. Try another spelling or the romanised title.` : cat === "movie" ? "Movies have no catalogue yet. Add it by hand below." : "No search could be completed, so there are no results to show.");
   $("#status").innerHTML = msg.filter(Boolean).length ? `<div class="notice ${results.length ? "" : "bad"}">${msg.filter(Boolean).map(esc).join("<br>")}</div>` : "";
   renderResults();
 };
@@ -708,11 +1128,17 @@ function render() {
   $("#search").hidden = name !== "search";
   page.hidden = name === "search";
   const pages = {home, library:libraryPage, collections:collectionsPage, collection:() => collectionPage(arg),
-    stats:statsPage, settings:settingsPage, title:() => titlePage(arg)};
+    stats:statsPage, settings:settingsPage, import:importPage, title:() => titlePage(arg) + extrasHTML(arg)};
   page.innerHTML = name === "search" ? "" : (pages[name] || home)();
-  const nav = {title:"library", collection:"collections"}[name] || name;
+  const main = page.querySelector('[data-form="entry"]'), extra = page.querySelector('[data-form="extras"]');
+  if (main && extra) {
+    main.before(extra);
+    if (arr(library.find(x => x.id === arg)?.children).length) ["start", "finish", "progress"].forEach(n => { const el = main.querySelector(`[name=${n}]`); if (!el.value) el.closest("label").hidden = true; });
+  }
+  const nav = {title:"library", collection:"collections", import:"settings"}[name] || name;
   document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === nav ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  dirty = false; shownHash = location.hash;
+  if (!ready() && ["home","settings","title","import"].includes(name)) page.insertAdjacentHTML("afterbegin", migrateHTML());
+  dirty = dirtyMain = false; shownHash = location.hash;
 }
 addEventListener("hashchange", () => {
   if (location.hash === shownHash) return;
@@ -727,7 +1153,7 @@ addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
 
 const page = $("#page");
 page.addEventListener("input", e => {
-  if (e.target.closest('[data-form="entry"]')) dirty = true;
+  if (e.target.closest('[data-form="entry"],[data-form="extras"]')) dirty = true;
   if (e.target.dataset.filter === "q") { filters.q = e.target.value; $("#libBody").innerHTML = libraryBody(); }
 });
 page.addEventListener("change", e => {
@@ -741,6 +1167,7 @@ page.addEventListener("submit", e => {
   e.preventDefault();
   const form = e.target;
   if (form.dataset.form === "entry") return saveEntry(form);
+  if (form.dataset.form === "extras") return saveExtras(form);
   const f = Object.fromEntries(new FormData(form)), name = f.name.trim(), id = form.dataset.id || newId();
   if (!name) return;
   const c = {id, name, description:f.description.trim(), updated:Date.now()};
