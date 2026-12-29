@@ -101,6 +101,31 @@ input[type=color]{width:52px;height:42px;padding:4px}
 footer{margin:44px 0 0;border-top:1px solid var(--line);padding-top:12px}
 html.still *,html.still *:before{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- visual upgrade ---------- */
+:root{--lav:#ddd2f6;--line:#e8dff0}
+:root[data-mode=dark]{--lav:#3a2f55;--line:#3a2f48}
+body{background:radial-gradient(900px 520px at 100% -10%,color-mix(in srgb,var(--lav) 85%,transparent),transparent),radial-gradient(700px 600px at -15% 45%,color-mix(in srgb,var(--lav) 45%,transparent),transparent),var(--bg)}
+:root:not([data-mode=dark]) h1,:root:not([data-mode=dark]) h2{color:#3d2350}
+.panel{background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--lav) 22%,var(--card)));transition:box-shadow .2s}
+.wrap{padding-bottom:calc(128px + env(safe-area-inset-bottom));overflow-x:clip}
+header .brand{margin-right:auto}
+.gear{order:2;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:21px;text-decoration:none}
+.gear[aria-current=page]{background:var(--accent);color:var(--on-accent)}
+nav{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;overflow:visible}
+nav a{min-height:48px;min-width:0}
+nav a.plus{justify-self:center;width:64px;height:64px;margin-top:-30px;padding:0;border-radius:50%;background:var(--accent);border:4px solid var(--bg);box-shadow:0 8px 20px -4px color-mix(in srgb,var(--accent) 70%,transparent);position:relative;transition:transform .15s}
+nav a.plus i{display:block}
+.plus i::before,.plus i::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:3px;border-radius:3px;background:var(--on-accent);transform:translate(-50%,-50%)}
+.plus i::after{transform:translate(-50%,-50%) rotate(90deg)}
+nav a.plus:active{transform:scale(.9)}
+nav a.plus[aria-current=page]{outline:3px solid var(--lav)}
+.savebar{bottom:calc(104px + env(safe-area-inset-bottom))}
+.spot{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;padding:16px;border-radius:24px;text-decoration:none;color:var(--ink);background:linear-gradient(120deg,var(--lav),var(--card));box-shadow:var(--shadow)}
+.spot>div{min-width:0}
+.act{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.act b{min-width:0;overflow-wrap:anywhere}
+@media(hover:none){.grid .book-card{content-visibility:auto;contain-intrinsic-size:auto 280px}}
+@media(min-width:800px){nav{position:static;display:flex;left:auto;right:auto}nav a{min-height:0}nav a.plus{width:52px;height:52px;margin:-6px 6px;flex:none;padding:0}.wrap{padding-bottom:40px}.savebar{bottom:12px}}
 </style>
 </head>
 <body>
@@ -110,11 +135,11 @@ html.still *,html.still *:before{animation:none!important;transition:none!import
     <nav aria-label="Main">
       <a href="#/home" data-nav="home"><i aria-hidden="true">⌂</i>Home</a>
       <a href="#/library" data-nav="library"><i aria-hidden="true">▤</i>Library</a>
-      <a href="#/search" data-nav="search"><i aria-hidden="true">＋</i>Add</a>
+      <a href="#/search" data-nav="search" class="plus" aria-label="Add a title"><i aria-hidden="true"></i></a>
       <a href="#/collections" data-nav="collections"><i aria-hidden="true">❖</i>Collections</a>
       <a href="#/stats" data-nav="stats"><i aria-hidden="true">◔</i>Stats</a>
-      <a href="#/settings" data-nav="settings"><i aria-hidden="true">⚙</i>Settings</a>
     </nav>
+    <a class="gear" href="#/settings" data-nav="settings" aria-label="Settings">⚙</a>
   </header>
   <div id="warn"></div>
   <main id="page" class="view"></main>
@@ -164,7 +189,7 @@ const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOff
    thearchive.v1.preupgrade  untouched copy of the titles, made before the first change */
 const KEY = "thearchive.v1";
 const DEFAULTS = {name:"", siteName:"the archive", tagline:"Every story you've loved, kept in one soft little world.",
-  mode:"auto", accent:"#6d4a7c", motion:true, continuing:true, favourites:true, recent:true, shelves:true, collections:true};
+  mode:"auto", accent:"#6d4a7c", motion:true, continuing:true, favourites:true, recent:true, shelves:true, collections:true, featured:true, completed:true, activity:true};
 let library = [], meta = {collections:[], settings:{...DEFAULTS}}, storageBroken = false;
 function load() {
   try {
@@ -362,6 +387,8 @@ function home() {
     <div class="row"><a class="btn primary" href="#/search">Add a title</a>
     <span class="muted">${library.length} kept · ${library.filter(e => e.status === "done").length} completed</span></div></div>`;
   if (!library.length) return html + `<div class="block">${empty("Your shelves are waiting for their first story.")}</div>`;
+  const star = current[0] || featured[0] || byNewest(addedAt)[0];
+  if (s.featured) html += `<a class="spot block" href="${esc(titleURL(star.id))}">${coverHTML(star)}<div><span class="muted">${current[0] ? "Continue where you left off" : "From your archive"}</span><h2>${esc(star.title)}</h2><span class="muted">${esc(CATS[star.category])} · ${esc(statusLabel(star.status, star.category))}${star.rating != null ? " · ★ " + esc(star.rating) : ""}</span></div></a>`;
   if (s.continuing) html += `<div class="block"><div class="bar"><h2>Watching & reading</h2></div>${current.length ? `<div class="cards">${current.map(e => {
     const total = totalOf(e), p = e.progress || 0;
     return `<div class="panel now"><a href="${esc(titleURL(e.id))}" aria-label="${esc(e.title)}">${coverHTML(e)}</a><div><h3>${esc(e.title)}</h3>
@@ -371,6 +398,9 @@ function home() {
   }).join("")}</div>` : empty("Nothing in progress. Set a title to Watching or Reading and it appears here.")}</div>`;
   if (s.favourites) html += featured.length ? shelf(favs.length ? "Featured favourites" : "Your highest rated", featured.slice(0, 12))
     : `<div class="block">${empty("Tick “Favourite” on a title page to feature it here.")}</div>`;
+  const ended = e => [e.finish, ...arr(e.children).map(c => c.finish)].filter(Boolean).sort().at(-1) || "";
+  if (s.completed) html += shelf("Recently finished", library.filter(ended).sort((a, b) => ended(b).localeCompare(ended(a))).slice(0, 12));
+  if (s.activity) html += `<div class="block panel"><h2>Archive activity</h2>${byNewest(e => e.updated || addedAt(e)).filter(e => e.updated || e.added).slice(0, 5).map(e => `<a class="act" href="${esc(titleURL(e.id))}"><b>${esc(e.title)}</b><span class="muted">${e.updated > e.added ? "Updated" : "Added"} ${new Date(e.updated || e.added).toLocaleDateString()}</span></a>`).join("")}</div>`;
   if (s.recent) html += shelf("Recently added", byNewest(addedAt).slice(0, 12));
   if (s.shelves) html += Object.entries(CATS).map(([k, v]) => shelf(v, byNewest(addedAt).filter(e => e.category === k),
     `<a href="#/library/${k}">See all</a>`)).join("");
@@ -549,7 +579,7 @@ function settingsPage() {
     <label>Name of your archive<input data-set="siteName" maxlength="40" value="${esc(s.siteName)}"></label>
     <label>Tagline<input data-set="tagline" maxlength="140" value="${esc(s.tagline)}"></label>
     <label>Your name (for the greeting)<input data-set="name" maxlength="30" value="${esc(s.name)}"></label>
-    <h3 style="margin-top:20px">Show on home</h3>${tick("continuing", "Watching & reading")}${tick("favourites", "Featured favourites")}
+    <h3 style="margin-top:20px">Show on home</h3>${tick("featured", "Featured title")}${tick("completed", "Recently finished")}${tick("activity", "Archive activity")}${tick("continuing", "Watching & reading")}${tick("favourites", "Featured favourites")}
     ${tick("recent", "Recently added")}${tick("shelves", "Category shelves")}${tick("collections", "Collections")}</div>
   <div>
   <div class="panel" style="margin-bottom:18px"><h2>Import Studio</h2><p class="muted">Turn your written lists into library entries.</p><a class="btn primary" href="#/import">Open Import Studio</a></div>
@@ -950,17 +980,35 @@ function migrated(list) {
 }
 const mkKid = (z, cat) => ({id:newId(), type:kidType(cat), label:z.label || "", title:z.title || "", status:z.status || (z.start && z.finish ? "done" : z.start ? "current" : "unset"),
   start:z.start || "", finish:z.finish || "", progress:z.progress || 0, total:0, rating:z.rating ?? null, dateText:z.dateText || "", notes:[z.notes, z.note && "Unassigned date: " + z.note].filter(Boolean).join("\n")});
-let backupText = "";
-const migrateHTML = () => `<div class="panel" style="margin-bottom:18px"><h2>Upgrade your library</h2><p>Seasons and imports unlock after a verified backup. Your existing fields are not changed.</p>
-  <button type="button" data-up="backup">1. Download backup</button><label>2. Select the file you just downloaded<input type="file" data-up="verify" accept=".json"></label></div>`;
+const canon = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x);
+function checkBackup(text) {
+  let d;
+  try { d = JSON.parse(text); } catch (e) { return "This file is corrupted or incomplete (it is not readable JSON)."; }
+  if (d?.app !== "the-archive") return "This is not a backup made by The Archive.";
+  if (d.version !== 2) return "This backup version is not compatible.";
+  if (!Array.isArray(d.library) || !Array.isArray(d.collections) || !d.settings || typeof d.settings !== "object") return "This backup is missing its library, collections or settings.";
+  if (!d.library.every(x => x && typeof x.id === "string" && typeof x.title === "string" && typeof x.category === "string")) return "This backup contains damaged records.";
+  if (canon(d.library) !== canon(library) || canon(d.collections) !== canon(meta.collections))
+    return `This backup does not match your library as it is now (file: ${d.library.length} titles, saved: ${library.length}). It may be older, or something was edited since.`;
+  return "";
+}
+const migrateHTML = () => `<div class="panel" style="margin-bottom:18px"><h2>Upgrade your library</h2><p>Download a backup, then choose that file. It is checked against every title and collection saved here. Reloading in between is fine. Nothing changes unless it matches.</p>
+  <button type="button" class="primary" data-up="backup">1. Download backup</button><label>2. Choose the downloaded file to verify and upgrade<input type="file" data-up="verify" accept=".json,application/json"></label></div>`;
 async function verifyAndMigrate(input) {
-  const text = await input.files[0]?.text();
-  if (!backupText || text !== backupText) return alert("That is not the backup just downloaded. Nothing was changed.");
-  try { localStorage.setItem(KEY + ".premigrate3", text); } catch (e) { return alert("No room for a safety copy. Nothing was changed."); }
+  let text;
+  try { text = await input.files[0]?.text(); } catch (e) { return alert("That file could not be read. Nothing was changed."); }
+  input.value = "";
+  if (!text) return alert("That file is empty. Nothing was changed.");
+  load();
+  if (storageBroken) return alert("Your saved data could not be read. Nothing was changed.");
+  if (meta.schema === 3) return render();
+  const problem = checkBackup(text);
+  if (problem) return alert(problem + " Nothing was changed. Download a fresh backup (step 1) and choose that file.");
+  try { localStorage.setItem(KEY + ".premigrate3", text); } catch (e) { return alert("No room in this browser for a safety copy. Nothing was changed."); }
   const next = migrated(library);
   const intact = next.length === library.length && library.every((e, i) => Object.keys(e).every(k => JSON.stringify(e[k]) === JSON.stringify(next[i][k])));
-  if (!intact) return alert("Check failed. Nothing was changed.");
-  if (commit(next, {...meta, schema:3})) { render(); toast("Upgrade complete"); }
+  if (!intact) return alert("The migration check failed. Nothing was changed.");
+  if (commit(next, {...meta, schema:3})) { render(); toast("Backup verified. Upgrade complete."); }
 }
 const field = (k, t, v, type = "text") => `<label>${t}<input data-k="${k}" type="${type}" step="any" min="0" ${k === "rating" ? 'max="10"' : ""} value="${esc(v ?? "")}"></label>`;
 const kidHTML = (c, cat) => `<fieldset class="panel" data-kid="${esc(c.id)}" style="margin:10px 0"><details ${c.label || c.title ? "" : "open"}><summary>${esc([c.label, c.title].filter(Boolean).join(": ") || "New entry")} <span class="muted">${esc(statusLabel(c.status, cat))}, ${esc(c.start || "start unknown")} to ${esc(c.finish || "finish unknown")}${c.rating != null ? ", ★ " + esc(c.rating) : ""}</span></summary>${c.dateText ? `<p class="muted">As written: ${esc(c.dateText)}</p>` : ""}${field("label", "Number or label", c.label)}${field("title", "Official title", c.title)}
@@ -1016,7 +1064,7 @@ function libraryStats() {
 $("#page").addEventListener("click", e => {
   const b = e.target.closest("button[data-up]"); if (!b) return;
   const act = b.dataset.up, box = b.closest("[data-kid]");
-  if (act === "backup") { backupText = JSON.stringify({app:"the-archive", version:2, library, ...meta}, null, 2); download(backupText, `the-archive-pre-upgrade-${today()}.json`); }
+  if (act === "backup") { load(); exportBackup(); }
   if (act === "add") $("#kids").insertAdjacentHTML("beforeend", kidHTML({id:newId(), status:"unset"}, library.find(x => x.id === b.closest("form").dataset.id).category));
   if (act === "up" && box.previousElementSibling) box.previousElementSibling.before(box);
   if (act === "remove" && confirm("Remove this entry? It is permanent once you save.")) box.remove();
@@ -1138,6 +1186,7 @@ function render() {
   const nav = {title:"library", collection:"collections", import:"settings"}[name] || name;
   document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === nav ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (!ready() && ["home","settings","title","import"].includes(name)) page.insertAdjacentHTML("afterbegin", migrateHTML());
+  if (shownHash !== location.hash) { page.classList.remove("view"); void page.offsetWidth; page.classList.add("view"); scrollTo(0, 0); }
   dirty = dirtyMain = false; shownHash = location.hash;
 }
 addEventListener("hashchange", () => {
