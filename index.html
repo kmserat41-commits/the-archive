@@ -126,6 +126,33 @@ nav a.plus[aria-current=page]{outline:3px solid var(--lav)}
 .act b{min-width:0;overflow-wrap:anywhere}
 @media(hover:none){.grid .book-card{content-visibility:auto;contain-intrinsic-size:auto 280px}}
 @media(min-width:800px){nav{position:static;display:flex;left:auto;right:auto}nav a{min-height:0}nav a.plus{width:52px;height:52px;margin:-6px 6px;flex:none;padding:0}.wrap{padding-bottom:40px}.savebar{bottom:12px}}
+/* ---------- sharp pass ---------- */
+:root{--line:#ddd3e6;--soft:#665a70;--shadow:0 1px 2px #1d122814,0 8px 20px -14px #1d122859}
+:root[data-mode=dark]{--bg:#141018;--card:#1f1927;--line:#41354f;--soft:#bdb1c6;--shadow:0 1px 0 #ffffff0a inset,0 12px 24px -16px #000}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.015em}
+.panel,.titlehero{border-radius:16px;background:var(--card)}
+.hero{border-radius:18px;border:1px solid var(--line)}
+.spot,.empty{border-radius:16px}.spot{border:1px solid var(--line)}
+button,.btn{border-radius:12px;letter-spacing:.005em}
+.primary{box-shadow:0 1px 0 #ffffff40 inset,0 6px 14px -8px var(--accent)}
+.ghost{border-color:var(--line);background:var(--card)}
+input,select,textarea{border-radius:11px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:0}
+.cover,.book-card .cover{border-radius:10px}
+.cover::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff24,inset 3px 0 0 #0000001f;pointer-events:none}
+.book-card b{font-size:14.5px;letter-spacing:-.005em}
+.tag{border-radius:7px;border:1px solid var(--line)}
+.notice{border-radius:11px;border:1px solid var(--line)}
+.found{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+.found h3{margin-top:8px}.found .clamp{margin-bottom:0}
+.found .skel{height:132px;border-radius:10px}
+button:disabled{opacity:.45;box-shadow:none}
+nav{grid-template-columns:1fr 1fr auto 1fr 1fr;column-gap:2px;border-radius:20px;padding:7px 6px;background:color-mix(in srgb,var(--card) 96%,transparent)}
+nav a{border-radius:13px;font-size:10px;letter-spacing:0;padding:6px 0}
+nav a.plus{width:58px;height:58px;margin:-28px 14px 0;padding:0;border-radius:50%}
+@media(max-width:350px){nav a{font-size:8.5px}nav a.plus{width:52px;height:52px;margin-inline:10px}}
+@media(min-width:800px){nav a{font-size:13px;padding:8px 15px}nav a.plus{width:48px;height:48px;margin:-4px 16px}}
 </style>
 </head>
 <body>
@@ -429,7 +456,8 @@ function libraryBody() {
 const options = (obj, cur) => Object.entries(obj).map(([k, v]) => `<option value="${esc(k)}" ${k === cur ? "selected" : ""}>${esc(v)}</option>`).join("");
 function libraryPage() {
   const n = k => library.filter(e => k === "all" || e.category === k).length;
-  return `<h1>Your library</h1><div class="row" style="margin:14px 0">${Object.entries({all:"All", ...CATS}).map(([k, v]) =>
+  const missing = library.filter(bare).length;
+  return `<h1>Your library</h1>${missing ? `<div class="notice">${missing} title(s) have no cover or synopsis. <a href="#/repair"><b>Fetch them now</b></a></div>` : ""}<div class="row" style="margin:14px 0">${Object.entries({all:"All", ...CATS}).map(([k, v]) =>
       `<a class="btn small ${filters.cat === k ? "primary" : "ghost"}" href="#/library/${k}">${esc(v)} ${n(k)}</a>`).join("")}</div>
     <input type="search" data-filter="q" value="${esc(filters.q)}" placeholder="Search title, note, character, #tag…" aria-label="Search library">
     <div class="two" style="margin-top:8px;gap:8px">
@@ -509,7 +537,7 @@ function titlePage(id) {
       <p>${esc(arr(r.creators).join(", ") || "Creator not provided by source")}</p>
       <div class="row">${arr(r.genres).map(g => `<span class="tag ${esc(r.category)}">${esc(g)}</span>`).join("")}</div></div></div></div>
   <form data-form="entry" data-id="${esc(id)}"><div class="cols">
-    <div class="panel"><h2>About</h2><p class="syn">${esc(r.synopsis || "No synopsis provided by the source.")}</p>
+    <div class="panel"><h2>About</h2><p class="syn">${esc(r.synopsis || "No synopsis provided by the source.")}</p>${saved && bare(saved) ? `<p><a class="btn primary" href="#/repair/${encodeURIComponent(id)}">Find cover and synopsis</a></p>` : ""}
       ${arr(r.alt).length ? `<p class="muted"><b>Also known as:</b> ${esc(r.alt.slice(0, 12).join(" · "))}</p>` : ""}
       <p class="muted">Source: ${https(r.url) ? `<a href="${esc(https(r.url))}" target="_blank" rel="noopener">${esc(r.source)}</a>` : esc(r.source)}</p>
       ${manual ? `<label>Title<input name="title" required value="${esc(r.title)}"></label>
@@ -784,7 +812,8 @@ function build() {
   const seen = new Set();
   for (const it of st.items) {
     const key = it.category + norm(it.title);
-    it.dupe = library.some(e => e.category === it.category && [e.title, ...arr(e.alt)].some(t => norm(t) === norm(it.title))) ? "Already in your library" : seen.has(key) ? "Repeated in this list" : "";
+    const hit = hitOf(it), probe = hit ? {...hit, category:it.category, alt:[...arr(hit.alt), it.title]} : {category:it.category, title:it.title, alt:it.alt};
+    it.dupe = library.some(e => same(e, probe)) ? "Already in your library" : seen.has(key) ? "Repeated in this list" : "";
     seen.add(key);
     it.skip = st.ov[it.i]?.skip ?? !!it.dupe;
   }
@@ -865,8 +894,8 @@ function previewHTML() {
   const f = (label, attrs, v, type) => `<label>${label}<input ${attrs} type="${type}" step="any" value="${esc(v ?? "")}"></label>`;
   const sel = (label, attrs, obj, v) => `<label>${label}<select ${attrs}>${options(obj, v)}</select></label>`;
   return `<div class="block"><h2>${st.items.length} parent title(s), ${kidCount(st.items)} season/book record(s)</h2><p class="muted">Selected: ${count}.</p>
-    <button type="button" data-im="match">Find catalogue matches</button>${list.map(it => {
-    const p = k => `data-im="${k}" data-i="${it.i}"`, m = st.matches[it.i];
+    <div class="notice" role="status">${pendingRows().length ? `Looking up covers and synopses: ${pendingRows().length} left. Keep this page open.` : `${go.filter(hitOf).length} of ${go.length} selected have a catalogue match.`}</div>${list.map(it => {
+    const p = k => `data-im="${k}" data-i="${it.i}"`;
     return `<div class="panel block"><h3>Parent: ${esc(it.title)}</h3><label class="check"><input type="checkbox" ${p("keep")} ${it.skip ? "" : "checked"}>Import${it.number != null ? ` (your no. ${it.number})` : ""}</label>
       ${it.dupe ? `<div class="notice bad">${it.dupe}. ${it.seasons.length ? "Tick to add only new seasons to it." : "Tick only for a second copy."}</div>` : ""}
       ${it.ask ? `<div class="notice bad">Is this part of “${esc(it.ask)}”? Say “row ${it.i + 1} belongs to row ${it.i}” or “row ${it.i + 1} is separate”.</div>` : ""}
@@ -877,8 +906,8 @@ function previewHTML() {
         ${f("Label", a("label"), z.label, "text")}${f("Official title", a("title"), z.title, "text")}<div class="two">${sel("Status", a("status"), STATUS, z.status)}${f("Rating", a("rating"), z.rating, "number")}
         ${f("Started", a("start"), z.start, "date")}${f("Finished", a("finish"), z.finish, "date")}${f("Episodes watched", a("progress"), z.progress, "number")}${f("Notes", a("notes"), z.notes, "text")}</div></div>`; }).join("")}
       ${it.flags.length ? `<div class="notice">${it.flags.map(esc).join("<br>")}</div>` : ""}<p class="muted" style="white-space:pre-wrap">${esc(it.raw)}</p>
-      ${m ? `<label>Catalogue match<select ${p("pick")}><option value="">${m.list.length ? "None, keep my entry" : esc(m.error || "No matches found")}</option>${m.list.map((r, k) => `<option value="${k}" ${m.pick === k ? "selected" : ""}>${esc(r.title)} (${esc([r.year, r.source].filter(Boolean).join(", "))})</option>`).join("")}</select></label>` : ""}</div>`;
-  }).join("")}<div class="savebar panel"><button type="button" class="primary" data-im="save">Import ${count}</button></div></div>`;
+      ${it.skip && !fresh(it) ? "" : matchHTML(fresh(it)?.pending ? null : fresh(it), p("pick"), `data-mq="${it.i}"`, it.title, it.category)}</div>`;
+  }).join("")}<div class="savebar panel"><button type="button" class="primary" data-im="save" ${pendingRows().length ? "disabled" : ""}>Import ${count}</button></div></div>`;
 }
 const historyHTML = e => e.import ? `${e.unclassified ? `<p class="muted">Unclassified note: ${esc(e.unclassified)}</p>` : ""}<details><summary>Original list text</summary><p class="muted" style="white-space:pre-wrap">${esc(e.import.raw)}</p></details>` : "";
 
@@ -895,47 +924,63 @@ function importPage() {
 }
 const redraw = () => { const y = scrollY; $("#page").innerHTML = importPage(); scrollTo(0, y); };
 
-async function findMatches(button) {
-  button.disabled = true;
-  const raw = st.raw;
-  for (const it of st.items.filter(t => !t.skip && t.category && !st.matches[t.i])) {
-    button.textContent = `Searching row ${it.i + 1}…`;
-    let list = [], error = "";
-    for (const [, fn] of sourcesFor(it.category)) {
-      try { list = (await fn(it.title, it.category)).slice(0, 5); if (list.length) break; } catch (e) { error = "Search failed: " + e.message; }
-    }
-    if (raw !== st.raw || route().name !== "import") return;
-    st.matches[it.i] = {list, error, title:it.title, category:it.category};
-    await new Promise(r => setTimeout(r, 1000));
+const fresh = it => { const m = st.matches[it.i]; return m && m.title === it.title && m.category === it.category ? m : null; };
+const hitOf = it => { const m = fresh(it); return m && !m.pending && m.pick != null ? m.list[m.pick] : null; };
+const pendingRows = () => st.items.filter(t => !t.skip && t.category && t.category !== "movie" && !fresh(t));
+let matching = false, saving = false;
+/* starts by itself after a list is read, and looks up every row */
+async function findMatches() {
+  if (matching) return;
+  matching = true;
+  let it;
+  while (route().name === "import" && (it = pendingRows()[0])) {
+    const raw = st.raw, found = await lookup(it.title, it.category);
+    if (raw !== st.raw) continue;
+    st.matches[it.i] = {...found, title:it.title, category:it.category};
+    if (idle()) redraw();
+    await nap(paceFor(it.category));
   }
-  redraw();
+  matching = false;
+  if (route().name === "import" && idle()) redraw();
 }
 
-function saveImport() {
+async function saveImport() {
+  if (saving) return;
   if (!ready()) return alert("Finish the library upgrade first.");
   build();
+  if (pendingRows().length) { findMatches(); return alert("Still looking up covers and synopses. Try again when the search finishes."); }
   const go = st.items.filter(t => !t.skip);
   if (!go.length) return toast("Nothing is selected");
   const bad = go.find(t => !t.title || !t.category || (t.start && t.finish && t.finish < t.start) || (t.rating != null && !(t.rating >= 0 && t.rating <= 10)));
   if (go.some(t => t.ask)) return alert("Answer the “Is this part of” questions first.");
   if (go.some(t => t.seasons.some(z => (z.start && z.finish && z.finish < z.start) || (z.rating != null && !(z.rating >= 0 && z.rating <= 10))))) return alert("Check the seasons: a finish date is before its start, or a rating is outside 0 to 10.");
   if (bad) return alert(`Row ${bad.i + 1} needs a title, a category, a finish date that is not before the start, and a rating from 0 to 10.`);
-  if (!confirm(`Import ${go.length} parent title(s) and ${go.reduce((a, t) => a + t.seasons.length, 0)} season/book record(s)? Existing titles will not be changed.`)) return;
+  const without = go.filter(t => !hitOf(t)).length;
+  if (!confirm(`Import ${go.length} parent title(s) and ${go.reduce((a, t) => a + t.seasons.length, 0)} season/book record(s)?${without ? ` ${without} will have no cover or synopsis because no match is chosen.` : ""} Your own data in existing titles will not be changed.`)) return;
+  saving = true;
+  const hits = new Map();
+  for (const it of go) {
+    const chosen = hitOf(it);
+    if (chosen) { hits.set(it.i, (await withDetails(chosen)).rec); await nap(300); }
+  }
+  saving = false;
   const now = Date.now(), used = new Set(library.map(e => e.id));
   let next = [...library]; const ids = {}, kidsAdded = {}, held = [], recs = [];
   go.forEach((it, k) => {
     const kids = it.seasons.filter(z => z.label || z.title).map(z => mkKid(z, it.category)), key = c => norm(c.title || c.label);
-    const old = kids.length && next.find(e => e.category === it.category && [e.title, ...arr(e.alt)].some(t => norm(t) === norm(it.title)));
+    const hit = hits.get(it.i);
+    const probe = hit ? {...hit, category:it.category, alt:[...arr(hit.alt), it.title]} : {category:it.category, title:it.title, alt:it.alt};
+    const old = kids.length && next.find(e => same(e, probe));
     if (old) {
       const fresh = kids.filter(c => { const hit = arr(old.children).find(o => key(o) === key(c) || (c.label && norm(o.label) === norm(c.label))); if (hit) held.push(`${it.title} ${c.label || c.title}`); return !hit; });
       fresh.forEach(c => kidsAdded[c.id] = JSON.stringify(c));
-      next = next.map(e => e.id === old.id ? {...e, children:[...arr(e.children), ...fresh]} : e);
+      next = next.map(e => e.id === old.id ? {...(hit && bare(e) ? enrich(e, hit) : e), children:[...arr(e.children), ...fresh]} : e);
       return;
     }
-    const m = st.matches[it.i], hit = m && m.title === it.title && m.category === it.category ? m.list[m.pick] : null;
     const base = hit || {category:it.category, source:"Added by you", url:"", title:it.title, alt:[], synopsis:"", cover:"", creators:[], genres:[], characters:[], extra:[], year:null};
     const id = hit && !next.some(e => e.id === hit.id) ? hit.id : "manual:" + newId();
-    const rec = {...base, id, category:it.category, title:it.title, alt:uniq([...arr(base.alt), ...it.alt, hit?.title]).filter(t => t !== it.title),
+    const name = hit ? hit.title : it.title;
+    const rec = {...base, id, ...(hit ? {catalogId:hit.id} : {}), category:it.category, title:name, alt:uniq([...arr(base.alt), ...it.alt, it.title]).filter(t => t !== name),
       status:it.status, rating:it.rating, start:it.start, finish:it.finish, progress:it.progress, notes:it.notes, tags:uniq(it.tags), favourites:"", journal:[], collections:[],
       ...(kids.length || hasKids(it.category) ? {children:kids, release:"unknown"} : {}), unclassified:it.unc, import:{number:it.number, order:it.i, raw:it.raw, seasons:it.seasons}, added:now - k, updated:now - k};
     ids[id] = rec.updated; next.push(rec); recs.push(rec);
@@ -951,16 +996,16 @@ $("#page").addEventListener("change", e => {
   const {im, i} = e.target.dataset, v = e.target.value;
   if (!im || i == null) return;
   if (im === "keep") set(i, "skip", !e.target.checked);
-  else if (im === "pick") st.matches[i].pick = v === "" ? undefined : +v;
+  else if (im === "pick") { st.matches[i].pick = v === "" ? null : +v; st.matches[i].sure = true; e.target.blur(); }
   else set(i, im, im === "rating" ? (v === "" ? null : +v) : im === "progress" ? Math.max(0, +v || 0) : v.trim());
   redraw();
+  findMatches();
 });
 $("#page").addEventListener("click", e => {
   const b = e.target.closest("button[data-im]"); if (!b) return;
   const act = b.dataset.im;
-  if (act === "read") { build(); if (!st.items.length) return toast("Paste a list first"); redraw(); }
-  if (act === "say") { const v = $("#imsay").value.trim(); if (v) { build(); command(v); redraw(); } }
-  if (act === "match") findMatches(b);
+  if (act === "read") { build(); if (!st.items.length) return toast("Paste a list first"); b.blur(); redraw(); findMatches(); }
+  if (act === "say") { const v = $("#imsay").value.trim(); if (v) { build(); command(v); b.blur(); $("#imsay").blur(); redraw(); findMatches(); } }
   if (act === "save") saveImport();
 });
 $("#page").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "imsay") e.target.nextElementSibling.click(); });
@@ -1098,12 +1143,12 @@ function renderResults() {
   const onlyAsian = addCat === "drama" && $("#asian").checked;
   const list = results.filter(r => !onlyAsian || r.asian), hidden = results.length - list.length;
   $("#results").innerHTML = list.map(r => {
-    const saved = library.some(e => e.id === r.id);
+    const saved = !!findSaved(r), maybe = !saved && maybeSaved(r);
     return `<article class="panel result book-card" data-id="${esc(r.id)}">${coverHTML(r)}<div><h3>${esc(r.title)}</h3>
       <div class="muted">${esc([r.year, arr(r.creators)[0], r.source].filter(Boolean).join(" · "))}</div>
       <div class="clamp">${esc(r.synopsis || arr(r.genres).slice(0, 4).join(", ") || "Open for details.")}</div>
       <div class="row"><button type="button" class="small" data-do="view">${saved ? "Open" : "Details"}</button>
-      ${saved ? '<span class="tag book">✓ In library</span>' : '<button type="button" class="small primary" data-do="add">+ Add</button>'}</div></div></article>`;
+      ${maybe ? '<span class="tag manga">May be in library</span> ' : ""}${saved ? '<span class="tag book">✓ In library</span>' : '<button type="button" class="small primary" data-do="add">+ Add</button>'}</div></div></article>`;
   }).join("") + (hidden ? `<p class="muted">${hidden} non-Asian result(s) hidden. Untick the box to see them.</p>` : "");
 }
 $("#asian").onchange = renderResults;
@@ -1141,14 +1186,17 @@ $("#results").onclick = async e => {
   const item = e.target.closest("[data-id]"), button = e.target.closest("[data-do]");
   if (!item) return;
   const id = item.dataset.id, action = button?.dataset.do || "view";
-  if (library.some(x => x.id === id)) return void (location.hash = titleURL(id));
   const found = results.find(x => x.id === id), label = button?.textContent;
   if (!found) return;
+  const mine = findSaved(found);
+  if (mine) return void (location.hash = titleURL(mine.id));
+  const maybe = maybeSaved(found);
+  if (maybe && confirm(`You already saved “${maybe.title}” without details. Press OK to open it and fetch its cover there, or Cancel to treat this as a different title.`)) return void (location.hash = "#/repair/" + encodeURIComponent(maybe.id));
   if (button) { button.disabled = true; button.textContent = "Loading…"; }
   const {rec, problem} = await withDetails(found);
   if (button) { button.disabled = false; button.textContent = label; }
   if (problem) toast(problem);
-  if (library.some(x => x.id === id)) return renderResults();
+  if (findSaved(rec)) return renderResults();
   if (action === "add") {
     if (commit([...library, {...rec, status:"planned", rating:null, start:"", finish:"", favourites:"", notes:"", added:Date.now(), updated:Date.now()}])) {
       renderResults(); toast(`Added “${rec.title}” to Planned`);
@@ -1162,6 +1210,185 @@ $("#manual").onclick = () => {
   location.hash = titleURL(id);
 };
 
+/* ---------- catalogue matching: covers and synopses for imported titles ---------- */
+const nap = ms => new Promise(done => setTimeout(done, ms));
+const bare = e => e.category !== "movie" && !e.cover && !e.synopsis;
+const namesOf = e => [e.title, ...arr(e.alt)].map(t => norm(t || "")).filter(Boolean);
+function same(a, b) {
+  if (a.category !== b.category) return false;
+  if ((a.catalogId || a.id) && (a.catalogId || a.id) === (b.catalogId || b.id)) return true;
+  if (a.year && b.year && a.year !== b.year) return false;
+  const names = namesOf(b);
+  return namesOf(a).some(n => names.includes(n));
+}
+const findSaved = r => library.find(e => e.id === r.id || e.catalogId === r.id) || library.find(e => same(e, r));
+
+/* a title saved without details whose name is this result's name minus the subtitle */
+const maybeSaved = r => library.find(e => bare(e) && e.category === r.category && closeness(e.title, r) === 1);
+
+/* 2 = same title, 1 = same title plus a subtitle, 0 = not sure */
+function closeness(q, r) {
+  if ([r.title, ...arr(r.alt)].some(t => norm(t || "") === norm(q))) return 2;
+  const base = q.toLowerCase().trim();
+  return [r.title, ...arr(r.alt)].some(t => { const s = String(t || "").toLowerCase(); return s.startsWith(base) && /^\s*(:|-|–|—|\()/.test(s.slice(base.length)); }) ? 1 : 0;
+}
+async function lookup(query, cat) {
+  let error = "";
+  for (const [name, fn] of sourcesFor(cat)) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const list = (await fn(query, cat)).map((r, n) => ({r, n, c:closeness(query, r)}))
+          .sort((a, b) => b.c - a.c || (b.r.extra?.[0] === "TV") - (a.r.extra?.[0] === "TV") || a.n - b.n).slice(0, 6);
+        if (list.length) return {list:list.map(x => ({...x.r, category:cat})), pick:list[0].c ? 0 : null, sure:list[0].c === 2, query, error:""};
+        break;
+      } catch (e) {
+        error = `${name}: ${e.message}`;
+        if (attempt || !/HTTP 429/.test(e.message)) break;
+        toast("The catalogue asked us to slow down. Waiting one minute.");
+        await nap(61000);
+      }
+    }
+  }
+  return {list:[], pick:null, sure:false, query, error};
+}
+const paceFor = cat => cat === "anime" || cat === "manga" ? 2200 : 800;
+
+/* the cover, synopsis and choices shown under a row */
+function matchHTML(m, attr, searchAttr, title, cat) {
+  if (cat === "movie") return '<p class="muted">There is no movie catalogue yet, so this is saved as typed.</p>';
+  if (!cat) return '<p class="muted">Choose a category and I will look it up.</p>';
+  if (!m) return '<div class="found wait"><div class="skel"></div><p class="muted">Looking it up…</p></div>';
+  const hit = m.pick == null ? null : m.list[m.pick];
+  return `${hit ? `<div class="found">${coverHTML(hit)}<div><span class="tag ${m.sure ? "book" : "manga"}">${m.sure ? "Matched" : "Please check this match"}</span>
+      <h3>${esc(hit.title)}</h3><div class="muted">${esc([hit.year, hit.source].filter(Boolean).join(" · "))}</div>
+      <div class="clamp">${esc(hit.synopsis || "The synopsis is fetched when you save, if the source has one.")}</div></div></div>`
+    : `<div class="notice bad">${esc(m.error ? "Search failed. " + m.error : m.list.length ? "I'm not sure which one this is. Pick it below." : "Nothing found. Try another spelling below.")}</div>`}
+    ${m.list.length ? `<label>Which title is it?<select ${attr}><option value="">None of these, save without cover</option>${m.list.map((r, k) =>
+      `<option value="${k}" ${m.pick === k ? "selected" : ""}>${esc(r.title)} (${esc([r.year, r.extra?.[0], r.source].filter(Boolean).join(", "))})</option>`).join("")}</select></label>` : ""}
+    <label>Search again as<input ${searchAttr} type="search" value="${esc(m.query || title)}" enterkeyhint="search"></label>`;
+}
+
+/* copy catalogue facts onto your entry. Your own data and the entry's id stay as they are */
+function enrich(entry, hit) {
+  const out = {...entry, catalogId:hit.catalogId || hit.id, updated:Date.now()};
+  for (const k of ["url", "synopsis", "cover", "year"]) if (!out[k]) out[k] = hit[k];
+  for (const k of ["creators", "genres", "characters", "extra"]) if (!arr(out[k]).length) out[k] = arr(hit[k]);
+  if (out.source === "Added by you") out.source = hit.source;
+  out.title = hit.title;
+  out.alt = uniq([...arr(entry.alt), entry.title, ...arr(hit.alt)]).filter(t => t !== out.title);
+  return out;
+}
+/* fold a second copy of the same title into the one being repaired */
+function absorb(keep, other) {
+  const out = enrich(keep, other);
+  for (const k of ["rating", "start", "finish", "progress", "favourites"]) if (out[k] == null || out[k] === "" || out[k] === 0) out[k] = other[k];
+  if (out.status === "unset") out.status = other.status;
+  out.favourite = !!(keep.favourite || other.favourite);
+  out.notes = uniq([keep.notes, other.notes]).join("\n");
+  for (const k of ["tags", "collections", "franchises"]) out[k] = uniq([...arr(keep[k]), ...arr(other[k])]);
+  out.journal = [...arr(keep.journal), ...arr(other.journal)];
+  const labels = new Set(arr(keep.children).map(c => norm(c.label || c.title)));
+  if (arr(keep.children).length || arr(other.children).length) out.children = [...arr(keep.children), ...arr(other.children).filter(c => !labels.has(norm(c.label || c.title)))];
+  out.added = Math.min(addedAt(keep) || Date.now(), addedAt(other) || Date.now());
+  return out;
+}
+
+/* ---------- repair page: titles already saved without details ---------- */
+const rp = {matches:{}, off:{}, keepBoth:{}, running:false, only:""};
+const bareList = () => library.filter(e => bare(e) && (!rp.only || e.id === rp.only));
+const twinsOf = (e, hit) => library.filter(o => o.id !== e.id && !bare(o) && same(o, {...hit, catalogId:"", alt:[...arr(hit.alt), e.title]}));
+function repairPage() {
+  const list = bareList(), n = list.filter(e => !rp.off[e.id] && rp.matches[e.id]?.pick != null).length;
+  const last = (() => { try { return localStorage.getItem(KEY + ".prerepair"); } catch (e) { return null; } })();
+  return `<h1>Fetch covers & details</h1><p class="muted">For titles saved without them. Your dates, ratings, seasons and notes stay as they are. Check each match, then save.</p>
+    ${last ? '<p><button type="button" class="ghost small" data-rp="undo">Undo the last fetch</button></p>' : ""}
+    ${list.length ? "" : empty("Every title that can be looked up has its details.", '<a class="btn primary" href="#/library">Back to library</a>')}
+    ${list.map(e => {
+      const m = rp.matches[e.id], hit = m && m.pick != null ? m.list[m.pick] : null, twins = hit ? twinsOf(e, hit) : [];
+      return `<div class="panel block"><h3>${esc(e.title)}</h3><div class="muted">${esc(CATS[e.category] || e.category)}</div>
+        ${matchHTML(m, `data-rp="pick" data-id="${esc(e.id)}"`, `data-rp="q" data-id="${esc(e.id)}"`, e.title, e.category)}
+        ${twins.length ? `<label class="check"><input type="checkbox" data-rp="merge" data-id="${esc(e.id)}" ${rp.keepBoth[e.id] ? "" : "checked"}>Merge with your other copy, “${esc(twins[0].title)}”</label>` : ""}
+        ${hit ? `<label class="check"><input type="checkbox" data-rp="use" data-id="${esc(e.id)}" ${rp.off[e.id] ? "" : "checked"}>Update this title</label>` : ""}</div>`;
+    }).join("")}
+    ${list.length ? `<div class="savebar panel"><button type="button" class="primary" data-rp="apply" ${n ? "" : "disabled"}>Save details for ${n}</button></div>` : ""}`;
+}
+const idle = () => !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement.type === "checkbox";
+const drawRepair = () => { if (route().name === "repair" && idle()) { const y = scrollY; $("#page").innerHTML = repairPage(); scrollTo(0, y); } };
+async function runRepair() {
+  if (rp.running) return;
+  rp.running = true;
+  let e;
+  while (route().name === "repair" && (e = bareList().find(x => !rp.matches[x.id]))) {
+    rp.matches[e.id] = await lookup(e.title, e.category);
+    drawRepair();
+    await nap(paceFor(e.category));
+  }
+  rp.running = false;
+}
+async function applyRepair(button) {
+  if (!ready()) return alert("Finish the library upgrade first.");
+  const chosen = bareList().filter(e => !rp.off[e.id] && rp.matches[e.id]?.pick != null);
+  button.disabled = true;
+  const hits = [];
+  for (const e of chosen) {
+    button.textContent = `Fetching ${hits.length + 1} of ${chosen.length}…`;
+    hits.push([e.id, (await withDetails(rp.matches[e.id].list[rp.matches[e.id].pick])).rec]);
+    await nap(300);
+  }
+  const before = JSON.stringify(library);
+  let next = [...library], merged = 0;
+  const u = meta.lastImport, ids = u ? {...u.ids} : null;
+  for (const [id, hit] of hits) {
+    const e = next.find(x => x.id === id);
+    if (!e) continue;
+    let out = enrich(e, hit);
+    const twins = rp.keepBoth[id] ? [] : next.filter(o => o.id !== id && !bare(o) && same(o, {...hit, alt:[...arr(hit.alt), e.title]}));
+    for (const t of twins) { out = absorb(out, t); merged++; }
+    next = next.filter(o => !twins.includes(o)).map(o => o.id === id ? out : o);
+    if (ids && ids[id] === e.updated) ids[id] = out.updated;
+  }
+  try { localStorage.setItem(KEY + ".prerepair", before); }
+  catch (err) { button.disabled = false; return alert("No room in this browser for a safety copy, so nothing was changed. Export a backup and free some space."); }
+  if (commit(next, u ? {...meta, lastImport:{...u, ids}} : meta)) {
+    try { localStorage.setItem(KEY + ".postrepair", JSON.stringify(next)); } catch (err) {}
+    render(); toast(`Updated ${hits.length} title(s)${merged ? `, merged ${merged} duplicate(s)` : ""}`);
+  }
+}
+function undoRepair() {
+  try {
+    const before = localStorage.getItem(KEY + ".prerepair");
+    if (!before) return;
+    const changed = localStorage.getItem(KEY + ".postrepair") !== JSON.stringify(library);
+    if (!confirm(changed ? "Your library changed since that fetch. Undoing also throws away those later changes. Continue?" : "Put your library back as it was before the last fetch?")) return;
+    if (commit(JSON.parse(before))) { localStorage.removeItem(KEY + ".prerepair"); rp.matches = {}; render(); toast("Undone"); }
+  } catch (e) { alert("Could not undo. Nothing was changed."); }
+}
+$("#page").addEventListener("click", e => {
+  const b = e.target.closest("button[data-rp]"); if (!b) return;
+  if (b.dataset.rp === "apply") applyRepair(b);
+  if (b.dataset.rp === "undo") undoRepair();
+});
+$("#page").addEventListener("change", async e => {
+  const t = e.target, {rp:act, id, mq} = t.dataset;
+  if (act === "pick") { const m = rp.matches[id]; m.pick = t.value === "" ? null : +t.value; m.sure = true; }
+  if (act === "use") rp.off[id] = !t.checked;
+  if (act === "merge") rp.keepBoth[id] = !t.checked;
+  if (act === "q" && t.value.trim()) {
+    const item = library.find(x => x.id === id);
+    delete rp.matches[id]; t.blur(); drawRepair();
+    rp.matches[id] = await lookup(t.value.trim(), item.category);
+  }
+  if (act) { t.blur(); drawRepair(); }
+  if (mq != null && t.value.trim()) {
+    const it = st.items[mq], raw = st.raw;
+    delete st.matches[mq]; t.blur();
+    st.matches[mq] = {title:it.title, category:it.category, query:t.value.trim(), pending:true, list:[]};
+    redraw();
+    const found = await lookup(t.value.trim(), it.category);
+    if (raw === st.raw) { st.matches[mq] = {...found, title:it.title, category:it.category}; redraw(); }
+  }
+});
+
 /* ---------- routing and events ---------- */
 let shownHash = "";
 function route() {
@@ -1172,22 +1399,25 @@ function route() {
 }
 function render() {
   const {name, arg} = route(), page = $("#page");
+  if (name === "repair") rp.only = arg;
   if (name === "library" && (arg === "all" || CATS[arg])) filters.cat = arg;
   $("#search").hidden = name !== "search";
   page.hidden = name === "search";
   const pages = {home, library:libraryPage, collections:collectionsPage, collection:() => collectionPage(arg),
-    stats:statsPage, settings:settingsPage, import:importPage, title:() => titlePage(arg) + extrasHTML(arg)};
+    stats:statsPage, settings:settingsPage, import:importPage, repair:repairPage, title:() => titlePage(arg) + extrasHTML(arg)};
   page.innerHTML = name === "search" ? "" : (pages[name] || home)();
   const main = page.querySelector('[data-form="entry"]'), extra = page.querySelector('[data-form="extras"]');
   if (main && extra) {
     main.before(extra);
     if (arr(library.find(x => x.id === arg)?.children).length) ["start", "finish", "progress"].forEach(n => { const el = main.querySelector(`[name=${n}]`); if (!el.value) el.closest("label").hidden = true; });
   }
-  const nav = {title:"library", collection:"collections", import:"settings"}[name] || name;
+  const nav = {title:"library", collection:"collections", import:"settings", repair:"library"}[name] || name;
   document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === nav ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (!ready() && ["home","settings","title","import"].includes(name)) page.insertAdjacentHTML("afterbegin", migrateHTML());
   if (shownHash !== location.hash) { page.classList.remove("view"); void page.offsetWidth; page.classList.add("view"); scrollTo(0, 0); }
   dirty = dirtyMain = false; shownHash = location.hash;
+  if (name === "repair") { rp.only = arg; runRepair(); }
+  if (name === "import" && st.items.length) findMatches();
 }
 addEventListener("hashchange", () => {
   if (location.hash === shownHash) return;
