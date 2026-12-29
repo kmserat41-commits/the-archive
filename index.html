@@ -153,6 +153,24 @@ nav a{border-radius:13px;font-size:10px;letter-spacing:0;padding:6px 0}
 nav a.plus{width:58px;height:58px;margin:-28px 14px 0;padding:0;border-radius:50%}
 @media(max-width:350px){nav a{font-size:8.5px}nav a.plus{width:52px;height:52px;margin-inline:10px}}
 @media(min-width:800px){nav a{font-size:13px;padding:8px 15px}nav a.plus{width:48px;height:48px;margin:-4px 16px}}
+/* ---------- aligned + and season shelf ---------- */
+nav a.plus{width:48px;height:48px;min-height:48px;margin:0 14px;border:0;align-self:center;box-shadow:0 4px 12px -6px var(--accent)}
+.plus i::before,.plus i::after{width:20px;height:2.5px}
+.savebar{bottom:calc(86px + env(safe-area-inset-bottom))}
+[data-form="entry"] .savebar{flex-wrap:nowrap;padding:8px}
+[data-form="entry"] .savebar button{padding-inline:14px;white-space:nowrap}
+.seasons{display:grid;gap:12px 10px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.season{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:2px;padding:0;background:none;border:0;border-radius:12px;color:var(--ink);text-align:left;min-width:0;box-shadow:none}
+.season .cover{width:100%;margin-bottom:4px}
+.season b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.season span:not(.cover span){font-size:11px;font-weight:500;color:var(--soft);line-height:1.35}
+.season[aria-expanded=true] .cover{outline:3px solid var(--accent);outline-offset:2px}
+.addtile{aspect-ratio:2/3;align-self:start;align-items:center;justify-content:center;border:1.5px dashed var(--line);font-size:12px;font-weight:700;color:var(--soft)}
+.addtile i{font-style:normal;font-size:30px;line-height:1.1;color:var(--ink)}
+fieldset.kid{margin:14px 0 0}
+.more{margin-top:14px}
+.pickrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+@media(min-width:800px){nav a.plus{width:44px;height:44px;min-height:44px;margin:0 16px}.savebar{bottom:12px}}
 </style>
 </head>
 <body>
@@ -405,24 +423,21 @@ const totalOf = e => +(String(arr(e.extra).find(x => new RegExp(`^\\d+ ${UNIT[e.
 
 /* ---------- home ---------- */
 function home() {
-  const s = meta.settings, hour = new Date().getHours();
-  const hello = (hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening") + (s.name ? ", " + s.name : "");
+  const s = meta.settings;
   const current = byNewest(e => e.updated || 0).filter(e => e.status === "current");
   const favs = byNewest(e => e.rating || 0).filter(e => e.favourite);
   const featured = favs.length ? favs : byNewest(e => e.rating || 0).filter(e => e.rating >= 8);
-  let html = `<div class="hero"><h1>${esc(hello)}</h1><p>${esc(s.tagline)}</p>
-    <div class="row"><a class="btn primary" href="#/search">Add a title</a>
-    <span class="muted">${library.length} kept · ${library.filter(e => e.status === "done").length} completed</span></div></div>`;
-  if (!library.length) return html + `<div class="block">${empty("Your shelves are waiting for their first story.")}</div>`;
+  let html = "";
+  if (!library.length) return `<div class="block">${empty("Your shelves are waiting for their first story.")}</div>`;
   const star = current[0] || featured[0] || byNewest(addedAt)[0];
   if (s.featured) html += `<a class="spot block" href="${esc(titleURL(star.id))}">${coverHTML(star)}<div><span class="muted">${current[0] ? "Continue where you left off" : "From your archive"}</span><h2>${esc(star.title)}</h2><span class="muted">${esc(CATS[star.category])} · ${esc(statusLabel(star.status, star.category))}${star.rating != null ? " · ★ " + esc(star.rating) : ""}</span></div></a>`;
-  if (s.continuing) html += `<div class="block"><div class="bar"><h2>Watching & reading</h2></div>${current.length ? `<div class="cards">${current.map(e => {
+  if (s.continuing && current.length) html += `<div class="block"><div class="bar"><h2>Watching & reading</h2></div><div class="cards">${current.map(e => {
     const total = totalOf(e), p = e.progress || 0;
     return `<div class="panel now"><a href="${esc(titleURL(e.id))}" aria-label="${esc(e.title)}">${coverHTML(e)}</a><div><h3>${esc(e.title)}</h3>
       <div class="muted">${p ? `${esc(UNIT[e.category])} ${esc(p)}${total ? " of " + total : ""}` : esc(CATS[e.category])}</div>
       ${total ? `<div class="meter"><i style="width:${Math.min(100, p / total * 100)}%"></i></div>` : ""}
       <button class="small" style="margin-top:8px" data-plus="${esc(e.id)}">+1 ${esc(UNIT[e.category])}</button></div></div>`;
-  }).join("")}</div>` : empty("Nothing in progress. Set a title to Watching or Reading and it appears here.")}</div>`;
+  }).join("")}</div></div>`;
   if (s.favourites) html += featured.length ? shelf(favs.length ? "Featured favourites" : "Your highest rated", featured.slice(0, 12))
     : `<div class="block">${empty("Tick “Favourite” on a title page to feature it here.")}</div>`;
   const ended = e => [e.finish, ...arr(e.children).map(c => c.finish)].filter(Boolean).sort().at(-1) || "";
@@ -605,8 +620,6 @@ function settingsPage() {
       <input type="color" data-set="accent" value="${esc(s.accent)}" aria-label="Custom accent colour"></div>
     ${tick("motion", "Animations")}
     <label>Name of your archive<input data-set="siteName" maxlength="40" value="${esc(s.siteName)}"></label>
-    <label>Tagline<input data-set="tagline" maxlength="140" value="${esc(s.tagline)}"></label>
-    <label>Your name (for the greeting)<input data-set="name" maxlength="30" value="${esc(s.name)}"></label>
     <h3 style="margin-top:20px">Show on home</h3>${tick("featured", "Featured title")}${tick("completed", "Recently finished")}${tick("activity", "Archive activity")}${tick("continuing", "Watching & reading")}${tick("favourites", "Featured favourites")}
     ${tick("recent", "Recently added")}${tick("shelves", "Category shelves")}${tick("collections", "Collections")}</div>
   <div>
@@ -1056,39 +1069,6 @@ async function verifyAndMigrate(input) {
   if (commit(next, {...meta, schema:3})) { render(); toast("Backup verified. Upgrade complete."); }
 }
 const field = (k, t, v, type = "text") => `<label>${t}<input data-k="${k}" type="${type}" step="any" min="0" ${k === "rating" ? 'max="10"' : ""} value="${esc(v ?? "")}"></label>`;
-const kidHTML = (c, cat) => `<fieldset class="panel" data-kid="${esc(c.id)}" style="margin:10px 0"><details ${c.label || c.title ? "" : "open"}><summary>${esc([c.label, c.title].filter(Boolean).join(": ") || "New entry")} <span class="muted">${esc(statusLabel(c.status, cat))}, ${esc(c.start || "start unknown")} to ${esc(c.finish || "finish unknown")}${c.rating != null ? ", ★ " + esc(c.rating) : ""}</span></summary>${c.dateText ? `<p class="muted">As written: ${esc(c.dateText)}</p>` : ""}${field("label", "Number or label", c.label)}${field("title", "Official title", c.title)}
-  <div class="two"><label>Status<select data-k="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${k === c.status ? "selected" : ""}>${statusLabel(k, cat)}</option>`).join("")}</select></label>${field("rating", "Rating", c.rating, "number")}
-  ${field("start", "Started", c.start, "date")}${field("finish", "Finished", c.finish, "date")}${field("progress", "Progress", c.progress, "number")}${field("total", "Total", c.total, "number")}</div>
-  <label>Notes<textarea data-k="notes">${esc(c.notes || "")}</textarea></label><div class="row"><button type="button" class="small" data-up="up">Move up</button><button type="button" class="small danger" data-up="remove">Remove</button></div></details></fieldset>`;
-function extrasHTML(id) {
-  const e = library.find(x => x.id === id);
-  if (!e || !ready()) return "";
-  const kids = arr(e.children), done = kids.reduce((a, c) => a + (+c.progress || 0), 0), total = kids.reduce((a, c) => a + (+c.total || 0), 0);
-  const linked = library.filter(x => x.id !== id && arr(x.franchises).some(f => arr(e.franchises).includes(f)));
-  const word = {book:"books", manga:"volumes and arcs"}[e.category] || "seasons";
-  return `<form data-form="extras" data-id="${esc(id)}" class="block">${e.category === "movie" ? "" : `<h2>${word[0].toUpperCase() + word.slice(1)}</h2>
-    ${kids.length ? `<p class="muted">Combined progress: ${done}${total ? " of " + total : ""}. Your overall record above is kept separately.</p>` : ""}
-    <p><b>${kids.filter(c => c.status === "done").length} completed</b> of ${kids.length} recorded. My series status: ${esc(statusLabel(e.status, e.category))}.</p>
-    <label>Series release status<select name="release">${options({unknown:"Unknown", ongoing:"Ongoing", completed:"Completed"}, e.release || "unknown")}</select></label>
-    ${e.import && kids.length && (e.start || e.finish) && (!e.start || kids.some(c => c.start === e.start)) && (!e.finish || kids.some(c => c.finish === e.finish)) ? '<button type="button" class="ghost small" data-up="clear">Remove copied season dates from the series record</button>' : ""}
-    <div id="kids">${kids.map(c => kidHTML(c, e.category)).join("")}</div><button type="button" class="ghost" data-up="add">Add ${kidType(e.category)}</button>`}
-    <label>Franchises (separate with commas)<input name="franchises" value="${esc(arr(e.franchises).join(", "))}"></label>
-    ${linked.length ? `<p>Same franchise: ${linked.map(x => `<a href="${esc(titleURL(x.id))}">${esc(x.title)}</a> (${esc(CATS[x.category])})`).join(", ")}</p>` : ""}
-    <p><button class="primary">Save ${e.category === "movie" ? "franchises" : word + " and franchises"}</button></p></form>`;
-}
-function saveExtras(form) {
-  const e = library.find(x => x.id === form.dataset.id);
-  const children = [...form.querySelectorAll("[data-kid]")].map(box => {
-    const c = {...(arr(e.children).find(k => k.id === box.dataset.kid) || {id:box.dataset.kid, type:kidType(e.category)})};
-    box.querySelectorAll("[data-k]").forEach(i => { const k = i.dataset.k; c[k] = k === "rating" ? (i.value === "" ? null : +i.value) : k === "progress" || k === "total" ? +i.value || 0 : i.value; });
-    return c;
-  });
-  if (children.some(c => c.start && c.finish && c.finish < c.start)) return alert("A finish date is before its start date.");
-  if (dirtyMain && !confirm("Unsaved changes in the form above will be lost. Continue?")) return;
-  const rec = {...e, franchises:uniq(new FormData(form).get("franchises").split(",").map(x => x.trim())), updated:Date.now()};
-  if (e.category !== "movie") Object.assign(rec, {children, release:new FormData(form).get("release")});
-  if (commit(library.map(x => x.id === e.id ? rec : x))) { render(); toast("Saved"); }
-}
 let dirtyMain = false;
 function undoImport() {
   const u = meta.lastImport; if (!u) return;
@@ -1108,11 +1088,8 @@ function libraryStats() {
 }
 $("#page").addEventListener("click", e => {
   const b = e.target.closest("button[data-up]"); if (!b) return;
-  const act = b.dataset.up, box = b.closest("[data-kid]");
+  const act = b.dataset.up;
   if (act === "backup") { load(); exportBackup(); }
-  if (act === "add") $("#kids").insertAdjacentHTML("beforeend", kidHTML({id:newId(), status:"unset"}, library.find(x => x.id === b.closest("form").dataset.id).category));
-  if (act === "up" && box.previousElementSibling) box.previousElementSibling.before(box);
-  if (act === "remove" && confirm("Remove this entry? It is permanent once you save.")) box.remove();
   if (act === "undo") undoImport();
   if (act === "clear" && confirm("Clear the series start, finish and progress, and set your series status to Not set? Season records stay.")) {
     const id = b.closest("form").dataset.id;
@@ -1128,6 +1105,210 @@ $("#page").addEventListener("change", e => {
   (((st.ov[i] ||= {}).s ||= {})[n] ||= {})[ss] = ss === "rating" ? (v === "" ? null : +v) : ss === "progress" ? +v || 0 : v.trim();
   redraw();
 });
+
+/* ---------- seasons shelf ---------- */
+const numOf = label => { const m = String(label || "").match(/^\s*(?:season|series|s|book|volume|vol\.?)?\s*0*(\d+)\s*$/i); return m ? +m[1] : null; };
+const catalogOf = e => e.catalogId || (/^(manual|import):/.test(e.id) ? "" : e.id);
+const mainNo = e => e.mainSeason || 1;
+const isMain = (e, c) => !!c.catalogId && c.catalogId === catalogOf(e) || numOf(c.label) === mainNo(e);
+const niceDate = d => d ? new Date(d + "T00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"2-digit"}) : "";
+
+/* your seasons, with the title itself standing in as the first one until you edit it */
+function seasonsOf(e) {
+  const kids = arr(e.children);
+  if (!hasKids(e.category) || kids.some(c => isMain(e, c))) return kids;
+  const alone = !kids.length;
+  return [{id:"main:" + e.id, virtual:true, type:"season", label:"Season " + mainNo(e), title:"", catalogId:catalogOf(e).startsWith("anilist:") ? catalogOf(e) : "", cover:e.cover,
+    status:alone ? e.status : "unset", start:alone ? e.start || "" : "", finish:alone ? e.finish || "" : "", progress:alone ? e.progress || 0 : 0, total:totalOf(e), rating:null, notes:""}, ...kids];
+}
+function seasonCard(e, c) {
+  const name = c.label || c.title || "New entry", when = c.start || c.finish ? `${niceDate(c.start) || "?"} to ${niceDate(c.finish) || "?"}` : "Add your dates";
+  return `<button type="button" class="season" data-se="open" data-k-id="${esc(c.id)}" aria-expanded="false">
+    ${coverHTML({category:e.category, title:name, cover:c.cover || (isMain(e, c) ? e.cover : "")})}
+    <b>${esc(name)}</b><span>${esc(c.status === "unset" ? (c.year || "Not set") : statusLabel(c.status, e.category))}${c.rating != null ? " · ★ " + esc(c.rating) : ""}</span><span>${esc(when)}</span></button>`;
+}
+const seasonEditor = (c, cat) => `<fieldset class="panel kid" data-kid="${esc(c.id)}" ${c.virtual ? "data-virtual" : ""} hidden>
+  <h3>${esc([c.label, c.title].filter(Boolean).join(": ") || "New entry")}</h3>${c.dateText ? `<p class="muted">As written: ${esc(c.dateText)}</p>` : ""}
+  <div class="two"><label>Status<select data-k="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${k === c.status ? "selected" : ""}>${statusLabel(k, cat)}</option>`).join("")}</select></label>${field("rating", "Rating", c.rating, "number")}
+  ${field("start", "Started", c.start, "date")}${field("finish", "Finished", c.finish, "date")}${field("progress", "Progress", c.progress, "number")}${field("total", "Total", c.total, "number")}</div>
+  <label>Notes<textarea data-k="notes">${esc(c.notes || "")}</textarea></label>
+  <details><summary>Name</summary>${field("label", "Number or label", c.label)}${field("title", "Official title", c.title)}</details>
+  <div class="row" style="margin-top:10px"><button class="primary small">Save</button><button type="button" class="ghost small" data-se="up">Move earlier</button><button type="button" class="ghost small" data-se="close">Close</button><button type="button" class="small danger" data-se="remove">Remove</button></div></fieldset>`;
+
+function extrasHTML(id) {
+  const e = library.find(x => x.id === id);
+  if (!e || !ready()) return "";
+  if (sp.id !== id) sp = {id};
+  const movie = e.category === "movie", list = movie ? [] : seasonsOf(e), kind = kidType(e.category);
+  const word = {book:"Books", manga:"Volumes & arcs"}[e.category] || "Seasons";
+  const linked = library.filter(x => x.id !== id && arr(x.franchises).some(f => arr(e.franchises).includes(f)));
+  return `<section id="extras" class="block"><form data-form="extras" data-id="${esc(id)}">
+    ${movie ? "" : `<div class="bar"><h2>${word}</h2><span class="muted">${list.filter(c => c.status === "done").length} of ${list.length} completed</span></div>
+    <div class="seasons">${list.map(c => seasonCard(e, c)).join("")}<button type="button" class="season addtile" data-se="add"><i aria-hidden="true">+</i>Add ${kind}</button></div>
+    <div id="kids">${list.map(c => seasonEditor(c, e.category)).join("")}</div>`}
+    <details class="more"><summary>${movie ? "Franchise" : "Franchise and release status"}</summary>
+      ${movie ? "" : `<label>Release status<select name="release">${options({unknown:"Unknown", ongoing:"Ongoing", completed:"Completed"}, e.release || "unknown")}</select></label>`}
+      <label>Franchises (separate with commas)<input name="franchises" value="${esc(arr(e.franchises).join(", "))}"></label>
+      ${linked.length ? `<p>Same franchise: ${linked.map(x => `<a href="${esc(titleURL(x.id))}">${esc(x.title)}</a>`).join(", ")}</p>` : ""}
+      ${e.import && arr(e.children).length && (e.start || e.finish) && (!e.start || e.children.some(c => c.start === e.start)) && (!e.finish || e.children.some(c => c.finish === e.finish)) ? '<p><button type="button" class="ghost small" data-up="clear">Remove copied season dates from the series record</button></p>' : ""}
+      <p><button class="primary small">Save</button></p></details></form>
+    <div id="picker">${pickerHTML(e)}</div></section>`;
+}
+/* the season editors as records. A stand-in first season is only kept if you touched it, or if all is true */
+function readKids(form, e, all) {
+  const known = seasonsOf(e);
+  return [...form.querySelectorAll("[data-kid]")].filter(box => all || !("virtual" in box.dataset) || "touched" in box.dataset).map(box => {
+    const {virtual, ...c} = known.find(k => k.id === box.dataset.kid) || {id:box.dataset.kid, type:kidType(e.category)};
+    box.querySelectorAll("[data-k]").forEach(i => { const k = i.dataset.k; c[k] = k === "rating" ? (i.value === "" ? null : +i.value) : k === "progress" || k === "total" ? +i.value || 0 : i.value; });
+    return c;
+  });
+}
+function saveExtras(form) {
+  const e = library.find(x => x.id === form.dataset.id), data = new FormData(form);
+  const children = e.category === "movie" ? null : readKids(form, e);
+  if (children?.some(c => c.start && c.finish && c.finish < c.start)) return alert("A finish date is before its start date.");
+  if (dirtyMain && !confirm("Unsaved changes in the form below will be lost. Continue?")) return;
+  const rec = {...e, franchises:uniq(data.get("franchises").split(",").map(x => x.trim())), updated:Date.now()};
+  if (children) Object.assign(rec, {release:data.get("release")}, children.length || e.children ? {children} : {});
+  if (commit(library.map(x => x.id === e.id ? rec : x))) { render(); toast("Saved"); }
+}
+
+/* ---------- finding the other seasons ---------- */
+let sp = {id:""};
+async function anilistChain(start) {
+  const query = `query($ids:[Int]){Page(perPage:25){media(id_in:$ids){id title{romaji english} format startDate{year month day} episodes coverImage{large}
+    relations{edges{relationType node{id type}}}}}}`;
+  const seen = new Set([start]), found = [];
+  let next = [start];
+  for (let round = 0; next.length && round < 10 && found.length < 30; round++) {
+    if (round) await nap(700);
+    const j = await getJSON("https://graphql.anilist.co", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify({query, variables:{ids:next}})});
+    if (!j.data?.Page) throw new Error(j.errors?.[0]?.message || "unexpected response");
+    next = [];
+    for (const m of j.data.Page.media) {
+      found.push(m);
+      for (const x of m.relations?.edges || []) if (["PREQUEL", "SEQUEL"].includes(x.relationType) && x.node.type === "ANIME" && !seen.has(x.node.id)) { seen.add(x.node.id); next.push(x.node.id); }
+    }
+  }
+  const when = m => (m.startDate?.year || 9999) * 10000 + (m.startDate?.month || 12) * 100 + (m.startDate?.day || 31);
+  let n = 0;
+  return found.sort((a, b) => when(a) - when(b)).map(m => {
+    const season = ["TV", "TV_SHORT", "ONA"].includes(m.format) && !!m.startDate?.year;
+    const no = season ? ++n : null;
+    return {key:"anilist:" + m.id, no, label:season ? "Season " + no : {MOVIE:"Movie", OVA:"OVA", SPECIAL:"Special"}[m.format] || "",
+      title:m.title.english || m.title.romaji, cover:https(m.coverImage?.large), year:m.startDate?.year || null, total:m.episodes || 0, season};
+  });
+}
+async function seasonRows(e) {
+  let id = catalogOf(e), note = "", found = null;
+  if (e.category !== "anime") {
+    if (!id.startsWith("tvmaze:")) {
+      found = await lookup(e.title, e.category);
+      if (found.pick == null) throw new Error(found.error || "I couldn't tell which show this is. Use “Fetch them now” in your library first.");
+      id = found.list[found.pick].id; note = `Seasons of “${found.list[found.pick].title}”.`;
+    }
+    const list = await getJSON(`https://api.tvmaze.com/shows/${encodeURIComponent(id.split(":")[1])}/seasons`);
+    return {note, rows:list.map(s => ({key:"tvmaze-season:" + s.id, no:s.number, label:"Season " + s.number, title:s.name || "", cover:https(s.image?.medium),
+      year:year(s.premiereDate), total:s.episodeOrder || 0, season:true}))};
+  }
+  if (!id.startsWith("anilist:")) {
+    found = await lookup(e.title, "anime");
+    const hit = found.pick == null ? null : found.list[found.pick];
+    if (hit?.id.startsWith("anilist:")) { id = hit.id; note = `Following sequels of “${hit.title}”.`; }
+  }
+  let problem = "";
+  if (id.startsWith("anilist:")) {
+    try { return {note, self:id, rows:await anilistChain(+id.split(":")[1])}; }
+    catch (err) { problem = err.message; }
+  }
+  // no sequel links available: offer titles that share the name and let you label them
+  found = found || await lookup(e.title, "anime");
+  const base = norm(e.title.split(":")[0]);
+  const rows = found.list.filter(r => [r.title, ...arr(r.alt)].some(t => norm(t || "").startsWith(base)))
+    .map(r => ({key:r.id, no:null, label:"", title:r.title, cover:r.cover, year:r.year, total:totalOf({category:"anime", extra:r.extra}), season:false}));
+  if (!rows.length) throw new Error(problem || found.error || "Nothing found.");
+  return {rows, note:"Sequel links aren't available right now, so these are titles with a similar name. Tick the ones that belong and label them."};
+}
+function pickerHTML(e) {
+  if (!sp.open) return "";
+  const kind = kidType(e.category), manual = `<button type="button" class="ghost small" data-se="manual">Add by hand</button> <button type="button" class="ghost small" data-se="cancel">Cancel</button>`;
+  if (sp.loading) return `<div class="panel block" role="status"><p>Finding other ${kind}s…</p>${manual}</div>`;
+  if (sp.error) return `<div class="panel block"><div class="notice bad">${esc(sp.error)}</div><button type="button" class="small" data-se="add">Try again</button> ${manual}</div>`;
+  const kids = arr(e.children), mine = seasonsOf(e);
+  const rows = sp.rows.map((r, i) => {
+    const isSelf = r.key === sp.self, got = kids.some(c => c.catalogId === r.key);
+    if (got || (isSelf && mine.some(c => c.virtual))) return "";
+    const match = mine.find(c => !c.catalogId && r.no != null && numOf(c.label) === r.no);
+    return `<div class="pickrow" data-row="${i}">${coverHTML({category:e.category, title:r.title, cover:r.cover})}<div><b>${esc(r.title)}</b>
+      <div class="muted">${esc([r.label, r.year, r.total && r.total + " episodes"].filter(Boolean).join(" · "))}</div>
+      <label class="check"><input type="checkbox" data-pk="on" ${r.season || match ? "checked" : ""}>Add this</label>
+      <label>Save as<select data-pk="to"><option value="">New card</option>${mine.filter(c => !c.catalogId).map(c => `<option value="${esc(c.id)}" ${match?.id === c.id ? "selected" : ""}>Your ${esc(c.label || c.title)} (keeps your dates)</option>`).join("")}</select></label>
+      <label>Label for a new card<input data-pk="label" value="${esc(r.label)}" placeholder="Season 2"></label></div></div>`;
+  }).join("");
+  return `<div class="panel block"><h3>Other ${kind}s</h3>${sp.note ? `<p class="muted">${esc(sp.note)}</p>` : ""}
+    ${rows || '<p class="muted">You already have everything the catalogue lists.</p>'}
+    <div class="row">${rows ? `<button type="button" class="primary small" data-se="take">Add selected</button>` : ""}${manual}</div></div>`;
+}
+const drawPicker = () => { const e = library.find(x => x.id === sp.id); if (e && $("#picker")) $("#picker").innerHTML = pickerHTML(e); };
+function addByHand(e) {
+  const c = {id:newId(), type:kidType(e.category), label:"", title:"", status:"unset", start:"", finish:"", progress:0, total:0, rating:null, notes:""};
+  $("#kids").insertAdjacentHTML("beforeend", seasonEditor(c, e.category));
+  openSeason(c.id);
+}
+function openSeason(id) {
+  document.querySelectorAll("#kids [data-kid]").forEach(box => box.hidden = box.dataset.kid !== id);
+  document.querySelectorAll(".season[data-k-id]").forEach(b => b.setAttribute("aria-expanded", b.dataset.kId === id));
+  [...document.querySelectorAll("#kids [data-kid]")].find(b => b.dataset.kid === id)?.scrollIntoView({block:"nearest"});
+}
+async function findSeasons(e) {
+  const job = sp = {id:e.id, open:true, loading:true};
+  drawPicker();
+  try { Object.assign(job, await seasonRows(e)); }
+  catch (err) { job.error = err.message; }
+  job.loading = false;
+  if (sp === job) drawPicker();
+}
+function takeSeasons(e, form) {
+  const picks = [...document.querySelectorAll("#picker [data-row]")].map(row => ({r:sp.rows[row.dataset.row],
+    on:row.querySelector("[data-pk=on]").checked, to:row.querySelector("[data-pk=to]").value, label:row.querySelector("[data-pk=label]").value.trim()})).filter(p => p.on);
+  if (!picks.length) return toast("Tick at least one");
+  const targets = picks.map(p => p.to).filter(Boolean);
+  if (new Set(targets).size < targets.length) return alert("Two picks are saving into the same card. Change one of them.");
+  if (dirtyMain && !confirm("Unsaved changes in the form below will be lost. Continue?")) return;
+  let kids = readKids(form, e, true);
+  const selfNo = sp.rows.find(r => r.key === sp.self)?.no;
+  if (selfNo) kids = kids.map(c => c.id === "main:" + e.id && c.catalogId === sp.self ? {...c, label:"Season " + selfNo} : c);
+  const info = r => ({catalogId:r.key, cover:r.cover, year:r.year});
+  for (const {r, to, label} of picks) {
+    if (to) kids = kids.map(c => c.id === to ? {...c, ...info(r), title:c.title || r.title, total:c.total || r.total} : c);
+    else kids.push({...mkKid({label, title:r.title}, e.category), ...info(r), total:r.total});
+  }
+  if (kids.every(c => numOf(c.label) != null)) kids.sort((a, b) => numOf(a.label) - numOf(b.label));
+  const rec = {...e, children:kids, ...(e.catalogId || !sp.self || sp.self === e.id ? {} : {catalogId:sp.self}), ...(selfNo ? {mainSeason:selfNo} : {}), updated:Date.now()};
+  if (commit(library.map(x => x.id === e.id ? rec : x))) { sp = {id:e.id}; render(); toast(`Saved ${picks.length}. Tap a card to add your dates.`); }
+}
+$("#page").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-se]"); if (!b) return;
+  const act = b.dataset.se, form = $('[data-form="extras"]'), e = library.find(x => x.id === form.dataset.id), box = b.closest("[data-kid]");
+  if (act === "open") openSeason(b.getAttribute("aria-expanded") === "true" ? "" : b.dataset.kId);
+  if (act === "close") openSeason("");
+  if (act === "add") hasKids(e.category) ? findSeasons(e) : addByHand(e);
+  if (act === "manual") { sp = {id:e.id}; drawPicker(); addByHand(e); }
+  if (act === "cancel") { sp = {id:e.id}; drawPicker(); }
+  if (act === "take") takeSeasons(e, form);
+  const card = box && [...document.querySelectorAll(".season[data-k-id]")].find(c => c.dataset.kId === box.dataset.kid);
+  if (act === "up" && box.previousElementSibling) {
+    const prev = card?.previousElementSibling;
+    box.previousElementSibling.before(box); if (prev) prev.before(card);
+    dirty = true; toast("Moved. Press Save to keep the order.");
+  }
+  if (act === "remove" && confirm("Remove this entry? It is permanent once you press Save.")) {
+    if ("virtual" in box.dataset) return toast("This is the title itself. Use Delete below to remove it.");
+    box.remove(); card?.remove(); dirty = true;
+    form.requestSubmit();
+  }
+});
+$("#page").addEventListener("input", ev => { const box = ev.target.closest("[data-kid]"); if (box) box.dataset.touched = ""; });
 
 /* ---------- search ---------- */
 let addCat = "anime", results = [], searchRun = 0;
@@ -1406,7 +1587,7 @@ function render() {
   const pages = {home, library:libraryPage, collections:collectionsPage, collection:() => collectionPage(arg),
     stats:statsPage, settings:settingsPage, import:importPage, repair:repairPage, title:() => titlePage(arg) + extrasHTML(arg)};
   page.innerHTML = name === "search" ? "" : (pages[name] || home)();
-  const main = page.querySelector('[data-form="entry"]'), extra = page.querySelector('[data-form="extras"]');
+  const main = page.querySelector('[data-form="entry"]'), extra = page.querySelector('#extras');
   if (main && extra) {
     main.before(extra);
     if (arr(library.find(x => x.id === arg)?.children).length) ["start", "finish", "progress"].forEach(n => { const el = main.querySelector(`[name=${n}]`); if (!el.value) el.closest("label").hidden = true; });
