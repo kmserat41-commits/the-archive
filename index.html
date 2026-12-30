@@ -171,6 +171,55 @@ fieldset.kid{margin:14px 0 0}
 .more{margin-top:14px}
 .pickrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
 @media(min-width:800px){nav a.plus{width:44px;height:44px;min-height:44px;margin:0 16px}.savebar{bottom:12px}}
+/* ---------- round 4 ---------- */
+.gear{width:36px;height:36px;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--soft);border:1px solid var(--line)}
+.gear svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.gear[aria-current=page]{background:var(--accent);color:var(--on-accent);border-color:transparent}
+nav{padding-block:5px}
+nav a.plus{width:58px;height:58px;min-height:58px;margin:0 12px}
+.plus i::before,.plus i::after{width:24px;height:3px}
+@media(max-width:350px){nav a.plus{width:54px;height:54px;min-height:54px;margin:0 8px}}
+@media(min-width:800px){nav a.plus{width:46px;height:46px;min-height:46px;margin:0 16px}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.season{animation:rise .35s ease both;transition:transform .15s}
+.season:nth-child(2){animation-delay:.05s}.season:nth-child(3){animation-delay:.1s}.season:nth-child(4){animation-delay:.15s}.season:nth-child(n+5){animation-delay:.2s}
+.season:active{transform:scale(.95)}
+.season .cover{transition:outline-offset .2s,box-shadow .2s}
+.season[aria-expanded=true] .cover{box-shadow:0 10px 22px -10px var(--accent)}
+.season .kindtag{align-self:flex-start;font-size:10px;font-weight:700;padding:1px 6px;border:1px solid var(--line);border-radius:6px;color:var(--soft)}
+fieldset.kid{padding:16px;border:1px solid var(--line);animation:rise .28s ease both}
+.kidhead{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.kidhead h3{margin:0;min-width:0;overflow-wrap:anywhere}
+.kidhead button{flex:none;width:32px;height:32px;padding:0;border-radius:50%}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.pills button{padding:7px 12px;font-size:13px;border-radius:99px;background:none;color:var(--soft);border:1px solid var(--line);box-shadow:none;transition:background .2s,color .2s,transform .12s}
+.pills button:active{transform:scale(.93)}
+.pills button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.datefield{min-width:0}
+.datepill{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:4px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--soft);transition:border-color .2s}
+.datepill.has{color:var(--ink);font-weight:700}
+.datepill svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.datepill input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;cursor:pointer}
+.datepill input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.datepill:focus-within{border-color:var(--accent)}
+.kidactions{display:flex;gap:8px;margin-top:14px}
+.kidactions .primary{flex:1}
+.kid details{margin-top:12px}
+.kidfoot{display:flex;justify-content:space-between;margin-top:12px}
+.kidfoot button{background:none;border:0;box-shadow:none;color:var(--soft);padding:6px 0;font-size:13px}
+.cast{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.cast button{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:0;background:none;border:0;box-shadow:none;color:var(--soft);scroll-snap-align:start;transition:transform .12s}
+.cast button:active{transform:scale(.93)}
+.face{position:relative;width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--lav);font:600 22px var(--serif);color:var(--ink);border:2px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.cast b{font-size:11px;font-weight:600;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.cast small{font-size:10px;line-height:1.2;text-align:center}
+.cast button[aria-pressed=true]{color:var(--ink)}
+.cast button[aria-pressed=true] .face{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.pickgroup{margin:14px 0 0}
+.cols>*,.cols .panel,#castBox{min-width:0}
+.cols{grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -184,7 +233,7 @@ fieldset.kid{margin:14px 0 0}
       <a href="#/collections" data-nav="collections"><i aria-hidden="true">❖</i>Collections</a>
       <a href="#/stats" data-nav="stats"><i aria-hidden="true">◔</i>Stats</a>
     </nav>
-    <a class="gear" href="#/settings" data-nav="settings" aria-label="Settings">⚙</a>
+    <a class="gear" href="#/settings" data-nav="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
   </header>
   <div id="warn"></div>
   <main id="page" class="view"></main>
@@ -205,7 +254,7 @@ fieldset.kid{margin:14px 0 0}
 
   <footer class="muted">
     Data: <a href="https://anilist.co">AniList</a>, <a href="https://kitsu.app">Kitsu</a>,
-    <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA), <a href="https://openlibrary.org">Open Library</a>, Google Books.
+    <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA), <a href="https://openlibrary.org">Open Library</a>, Google Books, <a href="https://en.wikipedia.org">Wikipedia</a> (CC BY-SA).
   </footer>
 </div>
 <div id="toast" role="status"></div>
@@ -236,13 +285,28 @@ const KEY = "thearchive.v1";
 const DEFAULTS = {name:"", siteName:"the archive", tagline:"Every story you've loved, kept in one soft little world.",
   mode:"auto", accent:"#6d4a7c", motion:true, continuing:true, favourites:true, recent:true, shelves:true, collections:true, featured:true, completed:true, activity:true};
 let library = [], meta = {collections:[], settings:{...DEFAULTS}}, storageBroken = false;
+/* what a title says about itself follows its seasons, so it is only entered once */
+function rollup(e) {
+  const kids = arr(e.children);
+  if (e.category === "movie" || !kids.length) return e;
+  const has = v => kids.some(c => c.status === v);
+  const status = ["current", "done", "paused", "dropped", "uptodate", "planned"].find(has);
+  const rated = kids.filter(c => typeof c.rating === "number");
+  const out = {...e};
+  if (status) Object.assign(out, {status, statusFromSeasons:true});
+  else if (e.statusFromSeasons) out.status = "unset";
+  if (rated.length) Object.assign(out, {rating:Math.round(rated.reduce((a, c) => a + c.rating, 0) / rated.length * 10) / 10, ratingFromSeasons:true});
+  else if (e.ratingFromSeasons) out.rating = null;
+  return out;
+}
+const ended = e => [e.finish, ...arr(e.children).map(c => c.finish)].filter(Boolean).sort().at(-1) || "";
 function load() {
   try {
     const l = JSON.parse(localStorage.getItem(KEY) || "[]");
     const m = JSON.parse(localStorage.getItem(KEY + ".meta") || "{}");
     if (!Array.isArray(l) || !l.every(x => x && typeof x === "object")) throw new Error("bad data");
-    library = l;
     meta = {...m, collections: arr(m.collections), settings: {...DEFAULTS, ...m.settings}};
+    library = meta.schema === 3 ? l.map(rollup) : l;
     storageBroken = false;
   } catch (e) { storageBroken = true; }
 }
@@ -250,7 +314,11 @@ function commit(nextLibrary = library, nextMeta = meta) {
   try {
     if (storageBroken) throw new Error("existing data could not be read, so it is being left alone");
     if (nextLibrary !== library) {
+      if (nextMeta.schema === 3) nextLibrary = nextLibrary.map(rollup);
       const old = localStorage.getItem(KEY);
+      if (old && !localStorage.getItem(KEY + ".presimplify")) {
+        try { localStorage.setItem(KEY + ".presimplify", old); } catch (e) {}
+      }
       if (old && !localStorage.getItem(KEY + ".preupgrade")) {
         try { localStorage.setItem(KEY + ".preupgrade", old); } catch (e) {}
       }
@@ -296,7 +364,7 @@ async function anilist(q, cat, limit = 18) {
     id title{romaji english native} synonyms description(asHtml:false) coverImage{extraLarge large}
     startDate{year} genres format status episodes chapters volumes countryOfOrigin siteUrl
     studios(isMain:true){nodes{name}} staff(perPage:6,sort:RELEVANCE){edges{role node{name{full}}}}
-    characters(perPage:15,sort:[ROLE,RELEVANCE]){nodes{name{full}}}}}}`;
+    characters(perPage:20,sort:[ROLE,RELEVANCE]){nodes{name{full} image{medium}}}}}}`;
   const j = await getJSON("https://graphql.anilist.co", {method:"POST",
     headers:{"Content-Type":"application/json", Accept:"application/json"},
     body:JSON.stringify({query, variables:{q, t: cat === "anime" ? "ANIME" : "MANGA", n: limit}})});
@@ -310,7 +378,7 @@ async function anilist(q, cat, limit = 18) {
       synopsis: plain(m.description), cover: https(m.coverImage?.extraLarge || m.coverImage?.large),
       creators: uniq([...studios.map(s => s + " (studio)"), ...staff.map(e => `${e.node.name.full} (${e.role})`)]),
       year: m.startDate?.year || null, genres: m.genres || [],
-      characters: uniq((m.characters?.nodes || []).map(c => c.name.full)),
+      characters: uniq((m.characters?.nodes || []).map(c => c.name.full)), cast: aniCast(m.characters?.nodes),
       extra: uniq([m.format?.replace(/_/g, " "), {KR:"Korea", CN:"China", JP:"Japan", TW:"Taiwan"}[m.countryOfOrigin],
         m.status?.replace(/_/g, " ").toLowerCase(), m.episodes && m.episodes + " episodes",
         m.chapters && m.chapters + " chapters", m.volumes && m.volumes + " volumes"])};
@@ -356,7 +424,7 @@ async function tvDetails(rec) {
   return {...rec,
     creators: uniq([...crew.map(c => `${c.person.name} (${c.type})`), ...rec.creators]),
     alt: uniq((s._embedded?.akas || []).map(a => a.name)).filter(n => n !== rec.title),
-    characters: uniq((s._embedded?.cast || []).map(c => c.character.name))};
+    characters: uniq((s._embedded?.cast || []).map(c => c.character.name)), cast: tvCast(s._embedded?.cast)};
 }
 
 async function openLibrary(q) {
@@ -383,8 +451,8 @@ async function googleBooks(q) {
     genres: v.categories || [], characters: [], extra: v.pageCount ? [v.pageCount + " pages"] : []}));
 }
 
-const sourcesFor = cat => cat === "movie" ? [] : cat === "drama" || cat === "series" ? [["TVmaze", tvmaze]]
-  : cat === "book" ? [["Open Library", openLibrary], ...(getKey() ? [["Google Books", googleBooks]] : [])]
+const sourcesFor = cat => cat === "movie" ? [["Wikipedia", wikipedia]] : cat === "drama" || cat === "series" ? [["TVmaze", tvmaze], ["Wikipedia", wikipedia]]
+  : cat === "book" ? [["Open Library", openLibrary], ["Wikipedia", wikipedia], ...(getKey() ? [["Google Books", googleBooks]] : [])]
   : [["AniList", anilist], ["Kitsu", kitsu]];
 
 /* ---------- appearance ---------- */
@@ -407,13 +475,44 @@ function applyTheme() {
 }
 darkQuery.addEventListener("change", applyTheme);
 
+const WIKI = {movie:["film", /\b(film|movie)\b/i], drama:["television series", /television (series|drama)|TV (series|drama)|web series|miniseries/i],
+  series:["television series", /television (series|drama)|TV (series|drama)|web series|miniseries/i], book:["novel", /\b(novel|book|novella|memoir)\b/i]};
+async function wikipedia(q, cat) {
+  const [word, wanted] = WIKI[cat];
+  const notIt = /\b(director|producer|actor|actress|filmmaker|critic|festival|soundtrack|awards?|franchise|company|studio|character|genre|film series|list)\b/i;
+  const ask = async text => {
+    const p = new URLSearchParams({action:"query", format:"json", origin:"*", generator:"search", gsrsearch:text, gsrlimit:"20", gsrnamespace:"0",
+      prop:"description|extracts|pageimages|info", exintro:"1", explaintext:"1", exlimit:"20", piprop:"thumbnail", pithumbsize:"600", pilicense:"any", inprop:"url"});
+    const j = await getJSON("https://en.wikipedia.org/w/api.php?" + p);
+    if (j.error) throw new Error(j.error.info || "unexpected response");
+    return Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index).filter(x => {
+      const d = x.description || String(x.extract || "").split(". ")[0];
+      return wanted.test(d) && !notIt.test(d) && !/^list of/i.test(x.title);
+    });
+  };
+  let pages = await ask(`${q} ${word}`);
+  if (!pages.length) pages = await ask(q);
+  return pages.map(x => {
+    const d = x.description || "", text = plain(x.extract), title = x.title.replace(/ \([^()]*(film|movie|series|drama|novel|book)\)$/i, "");
+    const by = d.match(/ by (.+)$/)?.[1] || text.match(/directed by ([A-Z][^.,;(]+?)(?: and written| from| based|[.,;(])/)?.[1] || "";
+    const y = (x.title + " " + d + " " + text.slice(0, 200)).match(/\b(19|20)\d\d\b/);
+    return {id:"wikipedia:" + x.pageid, category:cat, source:"Wikipedia", url:https(x.fullurl), title, alt:title === x.title ? [] : [x.title],
+      synopsis:text, cover:https(x.thumbnail?.source), creators:by ? [by] : [], year:y ? +y[0] : null, genres:[], characters:[], extra:d ? [d] : [],
+      asian:/korean|japanese|chinese|taiwanese|thai|hong kong|indian|filipino|vietnamese|indonesian|malaysian|bangladeshi/i.test(d)};
+  });
+}
+
 /* ---------- shared pieces ---------- */
 const coverHTML = r => `<div class="cover ${esc(r.category)}"><span>${esc(r.title)}</span>${https(r.cover)
   ? `<img src="${esc(https(r.cover))}" alt="Cover of ${esc(r.title)}" loading="lazy">` : ""}${r.favourite ? '<i class="heart" aria-label="Favourite">♥</i>' : ""}</div>`;
 document.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.remove(); }, true);
 const titleURL = id => "#/title/" + encodeURIComponent(id);
-const card = e => `<a class="book-card" href="${esc(titleURL(e.id))}">${coverHTML(e)}<b>${esc(e.title)}</b>
-  <span class="muted">${arr(e.children).length ? e.children.length + (e.category === "book" ? " books · " : e.category === "manga" ? " volumes · " : " seasons · ") : ""}${esc(statusLabel(e.status, e.category))}${e.rating != null ? ` · ★ ${esc(e.rating)}` : ""}</span></a>`;
+function cardLine(e) {
+  const kids = arr(e.children), main = kids.filter(c => !c.kind).length, extra = kids.length - main;
+  const word = e.category === "book" ? "books" : e.category === "manga" ? "volumes" : "seasons";
+  return [main > 1 && `${main} ${word}`, extra && `${extra} extra${extra > 1 ? "s" : ""}`, e.status !== "unset" && statusLabel(e.status, e.category), e.rating != null && `★ ${e.rating}`].filter(Boolean).join(" · ") || CATS[e.category];
+}
+const card = e => `<a class="book-card" href="${esc(titleURL(e.id))}">${coverHTML(e)}<b>${esc(e.title)}</b><span class="muted">${esc(cardLine(e))}</span></a>`;
 const shelf = (title, list, link = "") => list.length ? `<div class="block"><div class="bar"><h2>${esc(title)}</h2>${link}</div>
   <div class="shelf">${list.map(card).join("")}</div></div>` : "";
 const empty = (m, link = "") => `<div class="empty">${esc(m)}${link ? `<br><br>${link}` : ""}</div>`;
@@ -432,15 +531,12 @@ function home() {
   const star = current[0] || featured[0] || byNewest(addedAt)[0];
   if (s.featured) html += `<a class="spot block" href="${esc(titleURL(star.id))}">${coverHTML(star)}<div><span class="muted">${current[0] ? "Continue where you left off" : "From your archive"}</span><h2>${esc(star.title)}</h2><span class="muted">${esc(CATS[star.category])} · ${esc(statusLabel(star.status, star.category))}${star.rating != null ? " · ★ " + esc(star.rating) : ""}</span></div></a>`;
   if (s.continuing && current.length) html += `<div class="block"><div class="bar"><h2>Watching & reading</h2></div><div class="cards">${current.map(e => {
-    const total = totalOf(e), p = e.progress || 0;
+    const now = arr(e.children).find(c => c.status === "current"), since = now ? now.start : e.start;
     return `<div class="panel now"><a href="${esc(titleURL(e.id))}" aria-label="${esc(e.title)}">${coverHTML(e)}</a><div><h3>${esc(e.title)}</h3>
-      <div class="muted">${p ? `${esc(UNIT[e.category])} ${esc(p)}${total ? " of " + total : ""}` : esc(CATS[e.category])}</div>
-      ${total ? `<div class="meter"><i style="width:${Math.min(100, p / total * 100)}%"></i></div>` : ""}
-      <button class="small" style="margin-top:8px" data-plus="${esc(e.id)}">+1 ${esc(UNIT[e.category])}</button></div></div>`;
+      <div class="muted">${esc([now ? now.label || now.title : CATS[e.category], since && "since " + niceDate(since)].filter(Boolean).join(" · "))}</div></div></div>`;
   }).join("")}</div></div>`;
   if (s.favourites) html += featured.length ? shelf(favs.length ? "Featured favourites" : "Your highest rated", featured.slice(0, 12))
     : `<div class="block">${empty("Tick “Favourite” on a title page to feature it here.")}</div>`;
-  const ended = e => [e.finish, ...arr(e.children).map(c => c.finish)].filter(Boolean).sort().at(-1) || "";
   if (s.completed) html += shelf("Recently finished", library.filter(ended).sort((a, b) => ended(b).localeCompare(ended(a))).slice(0, 12));
   if (s.activity) html += `<div class="block panel"><h2>Archive activity</h2>${byNewest(e => e.updated || addedAt(e)).filter(e => e.updated || e.added).slice(0, 5).map(e => `<a class="act" href="${esc(titleURL(e.id))}"><b>${esc(e.title)}</b><span class="muted">${e.updated > e.added ? "Updated" : "Added"} ${new Date(e.updated || e.added).toLocaleDateString()}</span></a>`).join("")}</div>`;
   if (s.recent) html += shelf("Recently added", byNewest(addedAt).slice(0, 12));
@@ -520,13 +616,13 @@ function statsPage() {
   const months = Array.from({length:12}, (_, i) => {
     const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    return [d.toLocaleDateString(undefined, {month:"short", year:"2-digit"}), done.filter(e => String(e.finish || "").startsWith(key)).length];
+    return [d.toLocaleDateString(undefined, {month:"short", year:"2-digit"}), done.filter(e => ended(e).startsWith(key)).length];
   });
   const panel = (t, body) => `<div class="panel"><h3 style="margin-bottom:12px">${t}</h3>${body}</div>`;
-  const events = library.flatMap(e => [e.start && [e.start, "Started", e], e.finish && [e.finish, "Finished", e],
+  const events = library.flatMap(e => [...(arr(e.children).length ? e.children : [e]).flatMap(c => [c.start && [c.start, "Started", e], c.finish && [c.finish, "Finished", e]]),
     ...arr(e.journal).map(j => [j.date, "Wrote about", e])].filter(Boolean)).sort((a, b) => String(b[0]).localeCompare(String(a[0]))).slice(0, 10);
   return `<h1>Statistics</h1><div class="stats" style="margin-top:14px">${[["Titles", library.length], ["Completed", done.length],
-      ["Finished in " + y, done.filter(e => String(e.finish || "").startsWith(y)).length],
+      ["Finished in " + y, done.filter(e => ended(e).startsWith(y)).length],
       ["Average rating", rated.length ? (rated.reduce((a, e) => a + e.rating, 0) / rated.length).toFixed(1) : "–"]]
       .map(([k, v]) => `<div class="panel"><strong>${v}</strong><span class="muted">${k}</span></div>`).join("")}</div>
     <div class="stats" style="margin-top:12px">${libraryStats().map(([k, v]) => `<div class="panel"><strong>${v}</strong><span class="muted">${k}</span></div>`).join("")}</div>
@@ -545,7 +641,7 @@ let dirty = false;
 function titlePage(id) {
   const saved = library.find(x => x.id === id), r = saved || previews.get(id);
   if (!r) return empty("This title is not in your library.", '<a class="btn" href="#/search">Search for it</a>');
-  const e = saved || {status:"planned"}, manual = r.source === "Added by you", chars = arr(r.characters), unit = UNIT[r.category] || "part";
+  const e = saved || {status:"planned"}, manual = r.source === "Added by you", bySeason = hasKids(r.category) || arr(r.children).length > 0;
   return `<div class="titlehero">${https(r.cover) ? `<div class="backdrop" style="background-image:url(&quot;${esc(https(r.cover).replace(/["\\\s]/g, encodeURIComponent))}&quot;)"></div>` : ""}
     <div class="titleinner">${coverHTML(r)}<div><h1>${esc(r.title)}</h1>
       <p class="muted">${esc([CATS[r.category], r.year, ...arr(r.extra)].filter(Boolean).join(" · "))}</p>
@@ -561,16 +657,13 @@ function titlePage(id) {
         <label>Your synopsis<textarea name="synopsis" rows="3">${esc(r.synopsis)}</textarea></label>` : ""}</div>
     <div class="panel"><h2>Your story with it</h2>
       <label class="check"><input type="checkbox" name="favourite" ${e.favourite ? "checked" : ""}>♥ Favourite</label>
-      <div class="two">
+      ${bySeason ? "" : `<div class="two">
         <label>Status<select name="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${k === e.status ? "selected" : ""}>${statusLabel(k, r.category)}</option>`).join("")}</select></label>
         <label>Rating (0–10)<input name="rating" type="number" min="0" max="10" step="0.1" inputmode="decimal" value="${esc(e.rating ?? "")}"></label>
-        <label>Started<input name="start" type="date" value="${esc(e.start || "")}"></label>
-        <label>Finished<input name="finish" type="date" value="${esc(e.finish || "")}"></label>
-      </div>
-      <label>Progress (${unit})<input name="progress" type="number" min="0" step="1" inputmode="numeric" value="${esc(e.progress || "")}"></label>
+        ${dateField("Started", 'name="start"', e.start)}${dateField("Finished", 'name="finish"', e.finish)}
+      </div>`}
       ${historyHTML(e)}
-      <label>Favourite characters<input name="favourites" value="${esc(e.favourites || "")}" placeholder="Separate with commas"></label>
-      <div class="row" style="margin-top:6px">${chars.slice(0, 15).map(c => `<button type="button" class="tag" data-char="${esc(c)}">+ ${esc(c)}</button>`).join("")}</div>
+      <div id="castBox">${castHTML(r, e.favourites)}</div>
       <label>Tags<input name="tags" value="${esc(arr(e.tags).join(", "))}" placeholder="cosy, made me cry, reread"></label>
       <div class="row" style="margin-top:6px">${arr(e.tags).map(t => `<button type="button" class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>
       <label>Notes<textarea name="notes" rows="4">${esc(e.notes || "")}</textarea></label>
@@ -601,8 +694,10 @@ function saveEntry(form) {
   }
   const drop = data.getAll("drop"), journal = arr(saved?.journal).filter(j => !drop.includes(j.id));
   if (f.journal.trim()) journal.push({id:newId(), date:today(), text:f.journal.trim(), spoiler:!!f.spoiler});
-  const rec = {...r, status:f.status, rating:f.rating === "" ? null : +f.rating, start:f.start, finish:f.finish, favourites:f.favourites,
-    notes:f.notes, tags:split(f.tags), favourite:!!f.favourite, progress:+f.progress || 0, journal, collections:uniq(cols),
+  const own = "status" in f ? {status:f.status, rating:f.rating === "" ? null : +f.rating, start:f.start, finish:f.finish}
+    : saved ? {} : {status:"planned", rating:null, start:"", finish:""};
+  const rec = {...r, ...own, favourites:f.favourites,
+    notes:f.notes, tags:split(f.tags), favourite:!!f.favourite, journal, collections:uniq(cols),
     added:saved ? addedAt(saved) : Date.now(), updated:Date.now()};
   if (r.source === "Added by you") Object.assign(rec, {title:f.title.trim() || r.title, cover:https(f.cover), synopsis:f.synopsis, creators:f.creator ? [f.creator] : []});
   if (nextMeta !== meta && !commit(library, nextMeta)) return;
@@ -640,7 +735,7 @@ function setSetting(key, value) {
 }
 async function testConnections() {
   const tests = [["AniList", () => anilist("Frieren", "anime", 1)], ["Kitsu", () => kitsu("Frieren", "anime")],
-    ["TVmaze", () => tvmaze("Goblin")], ["Open Library", () => openLibrary("Pride and Prejudice")],
+    ["TVmaze", () => tvmaze("Goblin")], ["Open Library", () => openLibrary("Pride and Prejudice")], ["Wikipedia (movies)", () => wikipedia("Train to Busan", "movie")],
     ...(getKey() ? [["Google Books", () => googleBooks("Pride and Prejudice")]] : [])];
   const out = $("#testOut"); out.innerHTML = "";
   for (const [name, fn] of tests) {
@@ -913,11 +1008,11 @@ function previewHTML() {
       ${it.dupe ? `<div class="notice bad">${it.dupe}. ${it.seasons.length ? "Tick to add only new seasons to it." : "Tick only for a second copy."}</div>` : ""}
       ${it.ask ? `<div class="notice bad">Is this part of “${esc(it.ask)}”? Say “row ${it.i + 1} belongs to row ${it.i}” or “row ${it.i + 1} is separate”.</div>` : ""}
       ${f("Title", p("title"), it.title, "text")}<div class="two">${sel("Category", p("category"), {"":"Choose one", ...CATS}, it.category)}${sel("My status (series)", p("status"), STATUS, it.status)}
-      ${it.seasons.length ? "" : f("Started", p("start"), it.start, "date") + f("Finished", p("finish"), it.finish, "date") + f("Progress", p("progress"), it.progress, "number")}${f("Series rating (optional)", p("rating"), it.rating, "number")}</div>
+      ${it.seasons.length ? "" : f("Started", p("start"), it.start, "date") + f("Finished", p("finish"), it.finish, "date")}${f("Series rating (optional)", p("rating"), it.rating, "number")}</div>
       ${it.unc ? `<p class="muted">Unclassified note: ${esc(it.unc)}</p>` : ""}
       ${it.seasons.map((z, k) => { const a = key => `data-ss="${key}" data-i="${it.i}" data-n="${k}"`; return `<div class="entry"><b>${esc([z.label, z.title].filter(Boolean).join(": "))}</b> <span class="muted">${esc(z.dateText)}</span>
         ${f("Label", a("label"), z.label, "text")}${f("Official title", a("title"), z.title, "text")}<div class="two">${sel("Status", a("status"), STATUS, z.status)}${f("Rating", a("rating"), z.rating, "number")}
-        ${f("Started", a("start"), z.start, "date")}${f("Finished", a("finish"), z.finish, "date")}${f("Episodes watched", a("progress"), z.progress, "number")}${f("Notes", a("notes"), z.notes, "text")}</div></div>`; }).join("")}
+        ${f("Started", a("start"), z.start, "date")}${f("Finished", a("finish"), z.finish, "date")}${f("Notes", a("notes"), z.notes, "text")}</div></div>`; }).join("")}
       ${it.flags.length ? `<div class="notice">${it.flags.map(esc).join("<br>")}</div>` : ""}<p class="muted" style="white-space:pre-wrap">${esc(it.raw)}</p>
       ${it.skip && !fresh(it) ? "" : matchHTML(fresh(it)?.pending ? null : fresh(it), p("pick"), `data-mq="${it.i}"`, it.title, it.category)}</div>`;
   }).join("")}<div class="savebar panel"><button type="button" class="primary" data-im="save" ${pendingRows().length ? "disabled" : ""}>Import ${count}</button></div></div>`;
@@ -927,8 +1022,9 @@ const historyHTML = e => e.import ? `${e.unclassified ? `<p class="muted">Unclas
 function importPage() {
   if (st.items.length) build();
   if (!st.type) return `<h1>What kind of list are you importing?</h1><div class="row">${Object.entries({...CATS, mixed:"Mixed media"}).map(([k, v]) => `<button type="button" data-up="type" data-t="${k}">${esc(v)}</button>`).join("")}</div>
+    <p><a class="btn ghost small" href="#/settings">← Back to settings</a></p>
     ${meta.lastImport ? '<p><button type="button" class="ghost" data-up="undo">Undo last import</button></p>' : ""}`;
-  return `<h1>Import Studio</h1><p class="muted">Paste a list, explain it, check the preview, then import. It all runs in this browser.</p>
+  return `<p><button type="button" class="ghost small" data-im="back">← Change list type (now: ${esc(CATS[st.type] || "Mixed media")})</button></p><h1>Import Studio</h1><p class="muted">Paste a list, explain it, check the preview, then import. It all runs in this browser.</p>
     <div class="panel"><label style="margin:0">Your list<textarea data-im="raw" rows="8" placeholder="1. Solo Leveling — S1 (12.01.2025–25.01.2025)">${esc(st.raw)}</textarea></label>
     <button type="button" class="primary" data-im="read" style="margin-top:10px">Read list</button></div>
     <div class="panel block">${st.chat.map(([who, t]) => `<div class="notice"><b>${who}:</b> ${esc(t)}</div>`).join("") || '<p class="muted">Examples: “The dates are DD.MM.YYYY.” “This list is anime.” “A single date is the completion date.” “Entry 12 is a book.” “DR means dropped.”</p>'}
@@ -939,7 +1035,7 @@ const redraw = () => { const y = scrollY; $("#page").innerHTML = importPage(); s
 
 const fresh = it => { const m = st.matches[it.i]; return m && m.title === it.title && m.category === it.category ? m : null; };
 const hitOf = it => { const m = fresh(it); return m && !m.pending && m.pick != null ? m.list[m.pick] : null; };
-const pendingRows = () => st.items.filter(t => !t.skip && t.category && t.category !== "movie" && !fresh(t));
+const pendingRows = () => st.items.filter(t => !t.skip && t.category && !fresh(t));
 let matching = false, saving = false;
 /* starts by itself after a list is read, and looks up every row */
 async function findMatches() {
@@ -1017,6 +1113,7 @@ $("#page").addEventListener("change", e => {
 $("#page").addEventListener("click", e => {
   const b = e.target.closest("button[data-im]"); if (!b) return;
   const act = b.dataset.im;
+  if (act === "back") { Object.assign(st, {type:"", items:[], ov:{}, matches:{}, last:null, chat:[], rules:{...st.rules, cat:""}}); redraw(); scrollTo(0, 0); return; }
   if (act === "read") { build(); if (!st.items.length) return toast("Paste a list first"); b.blur(); redraw(); findMatches(); }
   if (act === "say") { const v = $("#imsay").value.trim(); if (v) { build(); command(v); b.blur(); $("#imsay").blur(); redraw(); findMatches(); } }
   if (act === "save") saveImport();
@@ -1080,11 +1177,10 @@ function undoImport() {
 function libraryStats() {
   const kids = e => arr(e.children), series = library.filter(e => e.category !== "movie" && (e.category !== "book" || kids(e).length));
   const seasons = library.filter(e => hasKids(e.category)).flatMap(kids);
-  const units = cats => library.filter(e => cats.includes(e.category)).reduce((a, e) => a + (kids(e).some(c => c.progress) ? kids(e).reduce((s, c) => s + (+c.progress || 0), 0) : +e.progress || 0), 0);
   const books = library.filter(e => e.category === "book");
   return [["Individual titles", library.reduce((a, e) => a + (e.category === "book" && kids(e).length || 1), 0)], ["Series", series.length], ["Completed series", series.filter(e => e.status === "done").length],
-    ["Seasons watched", seasons.filter(c => c.progress || c.status === "done").length], ["Completed seasons", seasons.filter(c => c.status === "done").length],
-    ["Books in series", books.flatMap(kids).length], ["Movies", library.filter(e => e.category === "movie").length], ["Episodes watched", units(["anime","drama","series"])], ["Chapters read", units(["manga"])]];
+    ["Seasons watched", seasons.filter(c => !c.kind && ["done", "current"].includes(c.status)).length], ["Completed seasons", seasons.filter(c => c.status === "done").length],
+    ["Books in series", books.flatMap(kids).length], ["Movies", library.filter(e => e.category === "movie").length]];
 }
 $("#page").addEventListener("click", e => {
   const b = e.target.closest("button[data-up]"); if (!b) return;
@@ -1119,21 +1215,24 @@ function seasonsOf(e) {
   if (!hasKids(e.category) || kids.some(c => isMain(e, c))) return kids;
   const alone = !kids.length;
   return [{id:"main:" + e.id, virtual:true, type:"season", label:"Season " + mainNo(e), title:"", catalogId:catalogOf(e).startsWith("anilist:") ? catalogOf(e) : "", cover:e.cover,
-    status:alone ? e.status : "unset", start:alone ? e.start || "" : "", finish:alone ? e.finish || "" : "", progress:alone ? e.progress || 0 : 0, total:totalOf(e), rating:null, notes:""}, ...kids];
+    status:alone ? e.status : "unset", start:alone ? e.start || "" : "", finish:alone ? e.finish || "" : "", progress:0, total:totalOf(e), rating:alone ? e.rating ?? null : null, notes:""}, ...kids];
 }
 function seasonCard(e, c) {
-  const name = c.label || c.title || "New entry", when = c.start || c.finish ? `${niceDate(c.start) || "?"} to ${niceDate(c.finish) || "?"}` : "Add your dates";
+  const name = c.label || c.title || "New entry", when = c.start || c.finish ? `${niceDate(c.start) || "?"} – ${niceDate(c.finish) || "?"}` : "";
   return `<button type="button" class="season" data-se="open" data-k-id="${esc(c.id)}" aria-expanded="false">
     ${coverHTML({category:e.category, title:name, cover:c.cover || (isMain(e, c) ? e.cover : "")})}
-    <b>${esc(name)}</b><span>${esc(c.status === "unset" ? (c.year || "Not set") : statusLabel(c.status, e.category))}${c.rating != null ? " · ★ " + esc(c.rating) : ""}</span><span>${esc(when)}</span></button>`;
+    ${c.kind ? `<span class="kindtag">${esc(c.kind)}</span>` : ""}<b>${esc(name)}</b><span>${esc(c.status === "unset" ? (c.year || "Tap to set") : statusLabel(c.status, e.category))}${c.rating != null ? " · ★ " + esc(c.rating) : ""}</span>${when ? `<span>${esc(when)}</span>` : ""}</button>`;
 }
 const seasonEditor = (c, cat) => `<fieldset class="panel kid" data-kid="${esc(c.id)}" ${c.virtual ? "data-virtual" : ""} hidden>
-  <h3>${esc([c.label, c.title].filter(Boolean).join(": ") || "New entry")}</h3>${c.dateText ? `<p class="muted">As written: ${esc(c.dateText)}</p>` : ""}
-  <div class="two"><label>Status<select data-k="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${k === c.status ? "selected" : ""}>${statusLabel(k, cat)}</option>`).join("")}</select></label>${field("rating", "Rating", c.rating, "number")}
-  ${field("start", "Started", c.start, "date")}${field("finish", "Finished", c.finish, "date")}${field("progress", "Progress", c.progress, "number")}${field("total", "Total", c.total, "number")}</div>
-  <label>Notes<textarea data-k="notes">${esc(c.notes || "")}</textarea></label>
-  <details><summary>Name</summary>${field("label", "Number or label", c.label)}${field("title", "Official title", c.title)}</details>
-  <div class="row" style="margin-top:10px"><button class="primary small">Save</button><button type="button" class="ghost small" data-se="up">Move earlier</button><button type="button" class="ghost small" data-se="close">Close</button><button type="button" class="small danger" data-se="remove">Remove</button></div></fieldset>`;
+  <div class="kidhead"><h3>${esc([c.label, c.title].filter(Boolean).join(": ") || "New entry")}</h3><button type="button" class="ghost" data-se="close" aria-label="Close">✕</button></div>
+  <input type="hidden" data-k="status" value="${esc(c.status || "unset")}">
+  <div class="pills" role="group" aria-label="Status">${["planned", "current", "done", "paused", "dropped"].map(k => `<button type="button" data-se="status" data-v="${k}" aria-pressed="${k === c.status}">${esc(statusLabel(k, cat))}</button>`).join("")}</div>
+  <div class="two">${dateField("Started", 'data-k="start"', c.start)}${dateField("Finished", 'data-k="finish"', c.finish)}</div>
+  <label>★ Rating out of 10<input data-k="rating" type="number" min="0" max="10" step="0.1" inputmode="decimal" value="${esc(c.rating ?? "")}"></label>
+  <details ${c.notes ? "open" : ""}><summary>Note</summary><textarea data-k="notes" rows="3" aria-label="Note">${esc(c.notes || "")}</textarea></details>
+  <details ${c.label || c.title ? "" : "open"}><summary>Rename</summary>${field("label", "Number or label", c.label)}${field("title", "Official title", c.title)}${c.dateText ? `<p class="muted">As written in your list: ${esc(c.dateText)}</p>` : ""}</details>
+  <div class="kidactions"><button class="primary">Save</button></div>
+  <div class="kidfoot"><button type="button" data-se="up">← Move earlier</button><button type="button" data-se="remove">Remove</button></div></fieldset>`;
 
 function extrasHTML(id) {
   const e = library.find(x => x.id === id);
@@ -1150,7 +1249,6 @@ function extrasHTML(id) {
       ${movie ? "" : `<label>Release status<select name="release">${options({unknown:"Unknown", ongoing:"Ongoing", completed:"Completed"}, e.release || "unknown")}</select></label>`}
       <label>Franchises (separate with commas)<input name="franchises" value="${esc(arr(e.franchises).join(", "))}"></label>
       ${linked.length ? `<p>Same franchise: ${linked.map(x => `<a href="${esc(titleURL(x.id))}">${esc(x.title)}</a>`).join(", ")}</p>` : ""}
-      ${e.import && arr(e.children).length && (e.start || e.finish) && (!e.start || e.children.some(c => c.start === e.start)) && (!e.finish || e.children.some(c => c.finish === e.finish)) ? '<p><button type="button" class="ghost small" data-up="clear">Remove copied season dates from the series record</button></p>' : ""}
       <p><button class="primary small">Save</button></p></details></form>
     <div id="picker">${pickerHTML(e)}</div></section>`;
 }
@@ -1175,79 +1273,128 @@ function saveExtras(form) {
 
 /* ---------- finding the other seasons ---------- */
 let sp = {id:""};
+const RELATED = {SIDE_STORY:"Side story", SPIN_OFF:"Spin-off", ALTERNATIVE:"Alternative", SUMMARY:"Recap", COMPILATION:"Compilation", OTHER:"Related"};
+const FORMAT = {MOVIE:"Movie", OVA:"OVA", SPECIAL:"Special"};
+/* follows sequels and prequels all the way, and picks up side stories and spin-offs hanging off them */
 async function anilistChain(start) {
-  const query = `query($ids:[Int]){Page(perPage:25){media(id_in:$ids){id title{romaji english} format startDate{year month day} episodes coverImage{large}
+  const query = `query($ids:[Int]){Page(perPage:50){media(id_in:$ids){id title{romaji english} format startDate{year month day} episodes coverImage{large}
     relations{edges{relationType node{id type}}}}}}`;
-  const seen = new Set([start]), found = [];
-  let next = [start];
-  for (let round = 0; next.length && round < 10 && found.length < 30; round++) {
-    if (round) await nap(700);
-    const j = await getJSON("https://graphql.anilist.co", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify({query, variables:{ids:next}})});
+  const chain = new Set([start]), side = new Map(), found = new Map();
+  const get = async ids => {
+    const j = await getJSON("https://graphql.anilist.co", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify({query, variables:{ids}})});
     if (!j.data?.Page) throw new Error(j.errors?.[0]?.message || "unexpected response");
+    return j.data.Page.media;
+  };
+  let next = [start];
+  for (let round = 0; next.length && round < 10 && chain.size < 40; round++) {
+    if (round) await nap(700);
+    const media = await get(next);
     next = [];
-    for (const m of j.data.Page.media) {
-      found.push(m);
-      for (const x of m.relations?.edges || []) if (["PREQUEL", "SEQUEL"].includes(x.relationType) && x.node.type === "ANIME" && !seen.has(x.node.id)) { seen.add(x.node.id); next.push(x.node.id); }
+    for (const m of media) {
+      found.set(m.id, m);
+      for (const x of m.relations?.edges || []) {
+        if (x.node.type !== "ANIME") continue;
+        if (["PREQUEL", "SEQUEL", "PARENT"].includes(x.relationType)) { if (!chain.has(x.node.id)) { chain.add(x.node.id); next.push(x.node.id); } }
+        else if (RELATED[x.relationType]) side.set(x.node.id, RELATED[x.relationType]);
+      }
     }
   }
+  const rest = [...side.keys()].filter(id => !found.has(id)).slice(0, 30);
+  if (rest.length) { await nap(700); for (const m of await get(rest)) found.set(m.id, m); }
   const when = m => (m.startDate?.year || 9999) * 10000 + (m.startDate?.month || 12) * 100 + (m.startDate?.day || 31);
   let n = 0;
-  return found.sort((a, b) => when(a) - when(b)).map(m => {
-    const season = ["TV", "TV_SHORT", "ONA"].includes(m.format) && !!m.startDate?.year;
-    const no = season ? ++n : null;
-    return {key:"anilist:" + m.id, no, label:season ? "Season " + no : {MOVIE:"Movie", OVA:"OVA", SPECIAL:"Special"}[m.format] || "",
+  return [...found.values()].filter(m => m.format !== "MUSIC").sort((a, b) => when(a) - when(b)).map(m => {
+    const season = chain.has(m.id) && ["TV", "TV_SHORT", "ONA"].includes(m.format) && !!m.startDate?.year;
+    const no = season ? ++n : null, kind = season ? "" : FORMAT[m.format] || side.get(m.id) || "Related";
+    return {key:"anilist:" + m.id, no, kind, label:season ? "Season " + no : "", group:season ? "Seasons" : "Movies, spin-offs & extras",
       title:m.title.english || m.title.romaji, cover:https(m.coverImage?.large), year:m.startDate?.year || null, total:m.episodes || 0, season};
   });
 }
+const baseName = e => norm(e.title.split(/[:(]| - /)[0].replace(/\s+(season\s*\d+|\d+(st|nd|rd|th) season)$/i, ""));
+const sharesName = (e, r) => [r.title, ...arr(r.alt)].some(t => norm(t || "").startsWith(baseName(e)));
+const asRow = (r, group, kind) => ({key:r.id, no:null, kind:kind ?? (r.extra?.[0] === "MOVIE" || r.source === "Wikipedia" && r.category === "movie" ? "Movie" : "Related"),
+  label:"", group, title:r.title, cover:r.cover, year:r.year, total:0, season:false});
+/* every catalogue worth asking when you look for something by name */
+async function byName(q, cat) {
+  const jobs = cat === "drama" || cat === "series" ? [[tvmaze, cat], [wikipedia, "movie"]] : cat === "anime" ? [[null, "anime"]] : [[null, cat]];
+  const out = [], errors = [];
+  for (const [fn, c] of jobs) {
+    try { out.push(...(fn ? await fn(q, c) : (await lookup(q, c)).list)); }
+    catch (err) { errors.push(err.message); }
+  }
+  if (!out.length && errors.length) throw new Error(errors[0]);
+  return out;
+}
 async function seasonRows(e) {
-  let id = catalogOf(e), note = "", found = null;
-  if (e.category !== "anime") {
+  let id = catalogOf(e), note = "", found = null, rows = [], self = "";
+  const problems = [];
+  if (e.category === "anime") {
+    if (!id.startsWith("anilist:")) {
+      found = await lookup(e.title, "anime");
+      const hit = found.pick == null ? null : found.list[found.pick];
+      if (hit?.id.startsWith("anilist:")) { id = hit.id; note = `Linked from “${hit.title}”.`; }
+    }
+    if (id.startsWith("anilist:")) {
+      try { rows = await anilistChain(+id.split(":")[1]); self = id; }
+      catch (err) { problems.push(err.message); }
+    }
+  } else {
     if (!id.startsWith("tvmaze:")) {
       found = await lookup(e.title, e.category);
-      if (found.pick == null) throw new Error(found.error || "I couldn't tell which show this is. Use “Fetch them now” in your library first.");
-      id = found.list[found.pick].id; note = `Seasons of “${found.list[found.pick].title}”.`;
+      const hit = found.pick == null ? null : found.list[found.pick];
+      if (hit?.id.startsWith("tvmaze:")) { id = hit.id; note = `Seasons of “${hit.title}”.`; }
     }
-    const list = await getJSON(`https://api.tvmaze.com/shows/${encodeURIComponent(id.split(":")[1])}/seasons`);
-    return {note, rows:list.map(s => ({key:"tvmaze-season:" + s.id, no:s.number, label:"Season " + s.number, title:s.name || "", cover:https(s.image?.medium),
-      year:year(s.premiereDate), total:s.episodeOrder || 0, season:true}))};
+    if (id.startsWith("tvmaze:")) {
+      try {
+        const list = await getJSON(`https://api.tvmaze.com/shows/${encodeURIComponent(id.split(":")[1])}/seasons`);
+        rows = list.map(x => ({key:"tvmaze-season:" + x.id, no:x.number, kind:"", label:"Season " + x.number, group:"Seasons", title:x.name || "Season " + x.number,
+          cover:https(x.image?.medium), year:year(x.premiereDate), total:x.episodeOrder || 0, season:true}));
+        self = id;
+      } catch (err) { problems.push(err.message); }
+    }
   }
-  if (!id.startsWith("anilist:")) {
-    found = await lookup(e.title, "anime");
-    const hit = found.pick == null ? null : found.list[found.pick];
-    if (hit?.id.startsWith("anilist:")) { id = hit.id; note = `Following sequels of “${hit.title}”.`; }
-  }
-  let problem = "";
-  if (id.startsWith("anilist:")) {
-    try { return {note, self:id, rows:await anilistChain(+id.split(":")[1])}; }
-    catch (err) { problem = err.message; }
-  }
-  // no sequel links available: offer titles that share the name and let you label them
-  found = found || await lookup(e.title, "anime");
-  const base = norm(e.title.split(":")[0]);
-  const rows = found.list.filter(r => [r.title, ...arr(r.alt)].some(t => norm(t || "").startsWith(base)))
-    .map(r => ({key:r.id, no:null, label:"", title:r.title, cover:r.cover, year:r.year, total:totalOf({category:"anime", extra:r.extra}), season:false}));
-  if (!rows.length) throw new Error(problem || found.error || "Nothing found.");
-  return {rows, note:"Sequel links aren't available right now, so these are titles with a similar name. Tick the ones that belong and label them."};
+  try {
+    const have = new Set([...rows.map(r => r.key), id]);
+    rows.push(...(await byName(e.title, e.category)).filter(r => !have.has(r.id) && sharesName(e, r) && !(e.year && r.id === self)).slice(0, 12).map(r => asRow(r, "Same name, not linked")));
+  } catch (err) { problems.push(err.message); }
+  return {rows, self, note:[note, ...problems.slice(0, 1).map(p => "Part of the search failed: " + p)].filter(Boolean).join(" ")};
 }
 function pickerHTML(e) {
   if (!sp.open) return "";
-  const kind = kidType(e.category), manual = `<button type="button" class="ghost small" data-se="manual">Add by hand</button> <button type="button" class="ghost small" data-se="cancel">Cancel</button>`;
-  if (sp.loading) return `<div class="panel block" role="status"><p>Finding other ${kind}s…</p>${manual}</div>`;
+  const manual = `<button type="button" class="ghost small" data-se="manual">Add by hand</button> <button type="button" class="ghost small" data-se="cancel">Cancel</button>`;
+  if (sp.loading) return `<div class="panel block" role="status"><p>Finding seasons, movies and spin-offs…</p><div class="skel" style="height:90px"></div>${manual}</div>`;
   if (sp.error) return `<div class="panel block"><div class="notice bad">${esc(sp.error)}</div><button type="button" class="small" data-se="add">Try again</button> ${manual}</div>`;
   const kids = arr(e.children), mine = seasonsOf(e);
+  let group = "";
   const rows = sp.rows.map((r, i) => {
-    const isSelf = r.key === sp.self, got = kids.some(c => c.catalogId === r.key);
-    if (got || (isSelf && mine.some(c => c.virtual))) return "";
+    const got = kids.some(c => c.catalogId === r.key);
+    if (got || (r.key === sp.self && mine.some(c => c.virtual))) return "";
     const match = mine.find(c => !c.catalogId && r.no != null && numOf(c.label) === r.no);
-    return `<div class="pickrow" data-row="${i}">${coverHTML({category:e.category, title:r.title, cover:r.cover})}<div><b>${esc(r.title)}</b>
-      <div class="muted">${esc([r.label, r.year, r.total && r.total + " episodes"].filter(Boolean).join(" · "))}</div>
+    const head = r.group === group ? "" : `<h3 class="pickgroup">${esc(group = r.group)}</h3>`;
+    return `${head}<div class="pickrow" data-row="${i}">${coverHTML({category:e.category, title:r.title, cover:r.cover})}<div><b>${esc(r.title)}</b>
+      <div class="muted">${esc([r.label || r.kind, r.year, r.total && r.total + " episodes"].filter(Boolean).join(" · "))}</div>
       <label class="check"><input type="checkbox" data-pk="on" ${r.season || match ? "checked" : ""}>Add this</label>
+      <details ${match ? "open" : ""}><summary class="muted">Where it goes</summary>
       <label>Save as<select data-pk="to"><option value="">New card</option>${mine.filter(c => !c.catalogId).map(c => `<option value="${esc(c.id)}" ${match?.id === c.id ? "selected" : ""}>Your ${esc(c.label || c.title)} (keeps your dates)</option>`).join("")}</select></label>
-      <label>Label for a new card<input data-pk="label" value="${esc(r.label)}" placeholder="Season 2"></label></div></div>`;
+      <label>Label for a new card<input data-pk="label" value="${esc(r.label)}" placeholder="Optional"></label></details></div></div>`;
   }).join("");
-  return `<div class="panel block"><h3>Other ${kind}s</h3>${sp.note ? `<p class="muted">${esc(sp.note)}</p>` : ""}
-    ${rows || '<p class="muted">You already have everything the catalogue lists.</p>'}
-    <div class="row">${rows ? `<button type="button" class="primary small" data-se="take">Add selected</button>` : ""}${manual}</div></div>`;
+  return `<div class="panel block">${sp.note ? `<p class="muted">${esc(sp.note)}</p>` : ""}
+    ${rows || '<p class="muted">Nothing new was found. Search by name below.</p>'}
+    <label>Not listed? Search by name<span class="row nowrap" style="display:flex"><input id="pickq" type="search" value="${esc(sp.q || "")}" placeholder="e.g. a spin-off or movie title" enterkeyhint="search"><button type="button" class="small" data-se="find">Find</button></span></label>
+    <div class="row" style="margin-top:12px">${rows ? `<button type="button" class="primary small" data-se="take">Add selected</button>` : ""}${manual}</div></div>`;
+}
+async function findByName(e) {
+  const q = $("#pickq").value.trim(); if (q.length < 2) return;
+  const job = sp, button = $('[data-se="find"]');
+  button.disabled = true; button.textContent = "Searching…";
+  try {
+    const list = (await byName(q, e.category)).slice(0, 12);
+    const old = job.rows.filter(r => r.group !== "Search results" && !list.some(x => x.id === r.key));
+    job.rows = [...list.map(r => asRow(r, "Search results")), ...old];
+    job.note = list.length ? "" : `Nothing called “${q}” was found.`;
+  } catch (err) { job.note = "Search failed: " + err.message; }
+  job.q = q;
+  if (sp === job) drawPicker();
 }
 const drawPicker = () => { const e = library.find(x => x.id === sp.id); if (e && $("#picker")) $("#picker").innerHTML = pickerHTML(e); };
 function addByHand(e) {
@@ -1278,12 +1425,12 @@ function takeSeasons(e, form) {
   let kids = readKids(form, e, true);
   const selfNo = sp.rows.find(r => r.key === sp.self)?.no;
   if (selfNo) kids = kids.map(c => c.id === "main:" + e.id && c.catalogId === sp.self ? {...c, label:"Season " + selfNo} : c);
-  const info = r => ({catalogId:r.key, cover:r.cover, year:r.year});
+  const info = r => ({catalogId:r.key, cover:r.cover, year:r.year, ...(r.kind ? {kind:r.kind} : {})});
   for (const {r, to, label} of picks) {
     if (to) kids = kids.map(c => c.id === to ? {...c, ...info(r), title:c.title || r.title, total:c.total || r.total} : c);
     else kids.push({...mkKid({label, title:r.title}, e.category), ...info(r), total:r.total});
   }
-  if (kids.every(c => numOf(c.label) != null)) kids.sort((a, b) => numOf(a.label) - numOf(b.label));
+  kids.sort((a, b) => (numOf(a.label) ?? 1e6) - (numOf(b.label) ?? 1e6));
   const rec = {...e, children:kids, ...(e.catalogId || !sp.self || sp.self === e.id ? {} : {catalogId:sp.self}), ...(selfNo ? {mainSeason:selfNo} : {}), updated:Date.now()};
   if (commit(library.map(x => x.id === e.id ? rec : x))) { sp = {id:e.id}; render(); toast(`Saved ${picks.length}. Tap a card to add your dates.`); }
 }
@@ -1296,6 +1443,13 @@ $("#page").addEventListener("click", ev => {
   if (act === "manual") { sp = {id:e.id}; drawPicker(); addByHand(e); }
   if (act === "cancel") { sp = {id:e.id}; drawPicker(); }
   if (act === "take") takeSeasons(e, form);
+  if (act === "find") findByName(e);
+  if (act === "status") {
+    const input = box.querySelector('[data-k="status"]'), on = input.value !== b.dataset.v;
+    input.value = on ? b.dataset.v : "unset";
+    box.querySelectorAll('[data-se="status"]').forEach(x => x.setAttribute("aria-pressed", on && x === b));
+    box.dataset.touched = ""; dirty = true;
+  }
   const card = box && [...document.querySelectorAll(".season[data-k-id]")].find(c => c.dataset.kId === box.dataset.kid);
   if (act === "up" && box.previousElementSibling) {
     const prev = card?.previousElementSibling;
@@ -1309,6 +1463,84 @@ $("#page").addEventListener("click", ev => {
   }
 });
 $("#page").addEventListener("input", ev => { const box = ev.target.closest("[data-kid]"); if (box) box.dataset.touched = ""; });
+$("#page").addEventListener("keydown", ev => { if (ev.target.id === "pickq" && ev.key === "Enter") { ev.preventDefault(); findByName(library.find(x => x.id === sp.id)); } });
+
+/* ---------- favourite characters, with faces ---------- */
+const clean = n => String(n || "").replace(/,/g, "").trim();
+const aniCast = nodes => (nodes || []).map(c => ({n:clean(c.name?.full), img:https(c.image?.medium)})).filter(c => c.n);
+const tvCast = list => {
+  const seen = new Set();
+  return (list || []).map(c => ({n:clean(c.character?.name), img:https(c.character?.image?.medium || c.person?.image?.medium), by:c.person?.name || ""}))
+    .filter(c => c.n && !seen.has(c.n) && seen.add(c.n)).slice(0, 25);
+};
+const picked = v => uniq(String(v || "").split(",").map(x => x.trim()));
+function castHTML(r, value) {
+  const mine = picked(value), cast = arr(r.cast).length ? r.cast : arr(r.characters).slice(0, 20).map(n => ({n:clean(n), img:""}));
+  const all = [...mine.filter(n => !cast.some(c => c.n === n)).map(n => ({n, img:""})), ...cast].sort((a, b) => mine.includes(b.n) - mine.includes(a.n));
+  return `<label style="margin-bottom:4px">Favourite characters</label><input type="hidden" name="favourites" value="${esc(mine.join(", "))}">
+    ${all.length ? `<div class="cast">${all.map(c => `<button type="button" data-cast="${esc(c.n)}" aria-pressed="${mine.includes(c.n)}">
+      <span class="face">${esc(c.n[0] || "?")}${https(c.img) ? `<img src="${esc(https(c.img))}" alt="" loading="lazy">` : ""}</span><b>${esc(c.n)}</b>${c.by ? `<small>${esc(c.by)}</small>` : ""}</button>`).join("")}</div>`
+      : '<p class="muted">No character list for this title yet. Add names below.</p>'}
+    <details><summary>Someone not shown</summary><div class="row nowrap" style="margin-top:8px"><input id="castName" placeholder="Character name" maxlength="60"><button type="button" class="small" data-castadd>Add</button></div></details>`;
+}
+const noCast = new Set();
+async function fetchCast(r) {
+  let id = catalogOf(r);
+  if (id.startsWith("kitsu:") && r.category === "anime") {
+    const hit = (await anilist(r.title, "anime", 5)).find(x => closeness(r.title, x) === 2);
+    return hit ? hit.cast : [];
+  }
+  if (id.startsWith("tvmaze:")) return tvCast(await getJSON(`https://api.tvmaze.com/shows/${encodeURIComponent(id.split(":")[1])}/cast`));
+  if (id.startsWith("anilist:")) {
+    const j = await getJSON("https://graphql.anilist.co", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"},
+      body:JSON.stringify({query:"query($id:Int){Media(id:$id){characters(perPage:20,sort:[ROLE,RELEVANCE]){nodes{name{full} image{medium}}}}}", variables:{id:+id.split(":")[1]}})});
+    return aniCast(j.data?.Media?.characters?.nodes);
+  }
+  return [];
+}
+/* older titles only stored names, so faces are fetched the first time you open one */
+async function loadCast(id) {
+  const r = library.find(x => x.id === id) || previews.get(id);
+  if (!r || arr(r.cast).length || noCast.has(id)) return;
+  noCast.add(id);
+  let cast;
+  try { cast = await fetchCast(r); } catch (e) { noCast.delete(id); return; }
+  if (!cast.length) return;
+  if (library.some(x => x.id === id)) commit(library.map(x => x.id === id ? {...x, cast} : x));
+  else previews.set(id, {...r, cast});
+  const form = $('[data-form="entry"]');
+  if (route().name === "title" && route().arg === id && form && $("#castBox") && document.activeElement?.id !== "castName")
+    $("#castBox").innerHTML = castHTML({...r, cast}, form.favourites.value);
+}
+$("#page").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-cast],[data-castadd]"); if (!b) return;
+  const input = b.closest("form").favourites;
+  let list = picked(input.value);
+  if (b.dataset.cast != null) {
+    const on = !list.includes(b.dataset.cast);
+    list = on ? [...list, b.dataset.cast] : list.filter(n => n !== b.dataset.cast);
+    b.setAttribute("aria-pressed", on);
+    input.value = list.join(", ");
+  } else {
+    const name = clean($("#castName").value); if (!name) return;
+    const id = b.closest("form").dataset.id;
+    $("#castBox").innerHTML = castHTML(library.find(x => x.id === id) || previews.get(id), uniq([...list, name]).join(", "));
+  }
+  dirty = dirtyMain = true;
+});
+
+/* ---------- dates: a calendar button until a date is picked ---------- */
+const CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
+const fullDate = d => new Date(d + "T00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
+function dateField(label, attrs, value) {
+  return `<label class="datefield">${label}<span class="datepill${value ? " has" : ""}"><span class="dateshow">${value ? esc(fullDate(value)) : CAL}</span><input type="date" ${attrs} value="${esc(value || "")}" aria-label="${label}"></span></label>`;
+}
+for (const kind of ["input", "change"]) document.addEventListener(kind, e => {
+  const t = e.target; if (t.type !== "date" || !t.closest(".datepill")) return;
+  t.closest(".datepill").classList.toggle("has", !!t.value);
+  t.parentNode.querySelector(".dateshow").innerHTML = t.value ? esc(fullDate(t.value)) : CAL;
+});
+document.addEventListener("click", e => { if (e.target.matches(".datepill input")) try { e.target.showPicker(); } catch (err) {} });
 
 /* ---------- search ---------- */
 let addCat = "anime", results = [], searchRun = 0;
@@ -1353,9 +1585,14 @@ $("#searchForm").onsubmit = async e => {
   }
   const msg = [...failed];
   if (results.length) msg.push(failed.length ? `Showing results from ${results[0].source} instead.` : "");
-  else msg.push(answered ? `No matches on ${answered}. Try another spelling or the romanised title.` : cat === "movie" ? "Movies have no catalogue yet. Add it by hand below." : "No search could be completed, so there are no results to show.");
+  else msg.push(answered ? `No matches on ${answered}. Try another spelling or the romanised title.` : "No search could be completed, so there are no results to show.");
   $("#status").innerHTML = msg.filter(Boolean).length ? `<div class="notice ${results.length ? "" : "bad"}">${msg.filter(Boolean).map(esc).join("<br>")}</div>` : "";
+  if (cat === "drama" || cat === "series") $("#status").insertAdjacentHTML("beforeend", `<p class="muted">Looking for a film? <button type="button" class="ghost small" data-movies>Search Movies instead</button></p>`);
   renderResults();
+};
+$("#status").onclick = e => {
+  if (!e.target.closest("[data-movies]")) return;
+  addCat = "movie"; drawAddCats(); $("#searchForm").requestSubmit();
 };
 async function withDetails(rec) {
   const details = rec.source === "TVmaze" ? tvDetails : rec.source === "Open Library" ? olDetails : null;
@@ -1393,7 +1630,7 @@ $("#manual").onclick = () => {
 
 /* ---------- catalogue matching: covers and synopses for imported titles ---------- */
 const nap = ms => new Promise(done => setTimeout(done, ms));
-const bare = e => e.category !== "movie" && !e.cover && !e.synopsis;
+const bare = e => !e.cover && !e.synopsis;
 const namesOf = e => [e.title, ...arr(e.alt)].map(t => norm(t || "")).filter(Boolean);
 function same(a, b) {
   if (a.category !== b.category) return false;
@@ -1436,7 +1673,6 @@ const paceFor = cat => cat === "anime" || cat === "manga" ? 2200 : 800;
 
 /* the cover, synopsis and choices shown under a row */
 function matchHTML(m, attr, searchAttr, title, cat) {
-  if (cat === "movie") return '<p class="muted">There is no movie catalogue yet, so this is saved as typed.</p>';
   if (!cat) return '<p class="muted">Choose a category and I will look it up.</p>';
   if (!m) return '<div class="found wait"><div class="skel"></div><p class="muted">Looking it up…</p></div>';
   const hit = m.pick == null ? null : m.list[m.pick];
@@ -1590,13 +1826,13 @@ function render() {
   const main = page.querySelector('[data-form="entry"]'), extra = page.querySelector('#extras');
   if (main && extra) {
     main.before(extra);
-    if (arr(library.find(x => x.id === arg)?.children).length) ["start", "finish", "progress"].forEach(n => { const el = main.querySelector(`[name=${n}]`); if (!el.value) el.closest("label").hidden = true; });
   }
   const nav = {title:"library", collection:"collections", import:"settings", repair:"library"}[name] || name;
   document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === nav ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (!ready() && ["home","settings","title","import"].includes(name)) page.insertAdjacentHTML("afterbegin", migrateHTML());
   if (shownHash !== location.hash) { page.classList.remove("view"); void page.offsetWidth; page.classList.add("view"); scrollTo(0, 0); }
   dirty = dirtyMain = false; shownHash = location.hash;
+  if (name === "title") loadCast(arg);
   if (name === "repair") { rp.only = arg; runRepair(); }
   if (name === "import" && st.items.length) findMatches();
 }
@@ -1636,16 +1872,7 @@ page.addEventListener("submit", e => {
 });
 page.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  const {act, plus, char, tag, accent} = b.dataset, form = b.closest("form");
-  if (plus) {
-    const item = library.find(x => x.id === plus), total = totalOf(item), next = (item.progress || 0) + 1;
-    if (total && next > total) return toast("Already at the end. Mark it Completed on its page.");
-    if (commit(library.map(x => x.id === plus ? {...x, progress:next, added:addedAt(x), updated:Date.now()} : x))) render();
-  }
-  if (char) {
-    form.favourites.value = uniq([...form.favourites.value.split(",").map(s => s.trim()), char]).join(", ");
-    dirty = true;
-  }
+  const {act, tag, accent} = b.dataset, form = b.closest("form");
   if (tag) { filters.q = "#" + tag; filters.cat = "all"; filters.status = ""; filters.fav = false; location.hash = "#/library/all"; }
   if (accent) { setSetting("accent", accent); render(); }
   if (act === "back") history.length > 1 ? history.back() : location.hash = "#/library";
